@@ -21,6 +21,72 @@ function currentProfile() {
   return [`${name} baseline`, source[name]];
 }
 
+
+const CALLOUT_SHORT = {
+  "Attacker Side Spawn": "Attacker Spawn",
+  "Defender Side Spawn": "Defender Spawn",
+};
+const LABEL_SIDE = {
+  "A Garden": "right", "A Lobby": "left", "A Sewer": "left",
+  "Attacker Side Spawn": "left", "C Cubby": "right",
+  "C Lobby": "right", "Mid Courtyard": "lower-left", "Mid Window": "upper-right",
+  "Mid Doors": "right",
+};
+
+function drawCalloutLabels(ctx, points, W, H) {
+  // Place each label on the side with the least collision, so close
+  // callouts (Mid Courtyard / Mid Window) never write over each other.
+  const placed = [];
+  const ordered = [...points].sort((a, b) =>
+    (b.hot - a.hot) || (b.is_site - a.is_site));
+  for (const c of ordered) {
+    const text = CALLOUT_SHORT[c.callout] || c.callout;
+    ctx.font = c.hot ? "600 13px system-ui" : "500 11px system-ui";
+    const w = ctx.measureText(text).width, h = c.hot ? 17 : 15;
+    const gap = 9;
+    const spots = {
+      right: [c.x + gap, c.y - h / 2],
+      left: [c.x - gap - w, c.y - h / 2],
+      above: [c.x - w / 2, c.y - gap - h],
+      below: [c.x - w / 2, c.y + gap],
+      "upper-right": [c.x + gap, c.y - gap - h],
+      "lower-right": [c.x + gap, c.y + gap],
+      "upper-left": [c.x - gap - w, c.y - gap - h],
+      "lower-left": [c.x - gap - w, c.y + gap],
+    };
+    const preferred = LABEL_SIDE[c.callout] || "right";
+    const names = [preferred, ...Object.keys(spots).filter(n => n !== preferred)];
+    let best = null;
+    for (const name of names) {
+      let [x, y] = spots[name];
+      x = Math.max(4, Math.min(x, W - w - 4));
+      y = Math.max(4, Math.min(y, H - h - 4));
+      let score = name === preferred ? 0 : 40;
+      for (const b of placed) {
+        const ox = Math.min(x + w, b.x + b.w) - Math.max(x, b.x);
+        const oy = Math.min(y + h, b.y + b.h) - Math.max(y, b.y);
+        if (ox > 0 && oy > 0) score += ox * oy;
+      }
+      if (!best || score < best.score) best = { x, y, score };
+      if (score === 0) break;
+    }
+    const { x, y } = best;
+    placed.push({ x, y, w, h });
+    ctx.globalAlpha = c.hot ? 1 : 0.62;
+    if (c.hot) {
+      ctx.fillStyle = "rgba(0,0,0,.72)";
+      ctx.fillRect(x - 4, y - 2, w + 8, h + 3);
+      ctx.fillStyle = "#fff";
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,.82)";
+    }
+    ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = 3;
+    ctx.strokeText(text, x, y + h - 4);
+    ctx.fillText(text, x, y + h - 4);
+    ctx.globalAlpha = 1;
+  }
+}
+
 function drawCanvas(profile) {
   const canvas = document.getElementById("haven-canvas");
   const ctx = canvas.getContext("2d");
@@ -76,25 +142,17 @@ function drawCanvas(profile) {
   for (const [label] of profile.top_transitions || [])
     label.split(" -> ").forEach(x => active.add(x));
   for (const [callout] of profile.same_zone_holds || []) active.add(callout);
+  const labelPoints = [];
   for (const c of pack.callouts) {
     const x = c.u * W, y = c.v * H;
     const hot = c.is_site || active.has(c.callout);
     ctx.fillStyle = c.is_site ? "#ff4655" : "#e8ecf3";
     ctx.globalAlpha = hot ? 1 : 0.45;
     ctx.beginPath(); ctx.arc(x, y, c.is_site ? 6 : 4, 0, Math.PI * 2); ctx.fill();
-    ctx.font = hot ? "600 15px system-ui" : "500 12px system-ui";
-    if (hot) {
-      ctx.fillStyle = "rgba(0,0,0,.72)";
-      const w = ctx.measureText(c.callout).width;
-      const lx = Math.min(x + 8, W - w - 12);
-      ctx.fillRect(lx, y - 18, w + 8, 21);
-      ctx.fillStyle = "#fff";
-    } else {
-      ctx.fillStyle = "rgba(255,255,255,.55)";
-    }
-    ctx.fillText(c.callout, Math.min(x + 12, W - ctx.measureText(c.callout).width - 8), y - 3);
     ctx.globalAlpha = 1;
+    labelPoints.push({ ...c, x, y, hot });
   }
+  drawCalloutLabels(ctx, labelPoints, W, H);
   if (Math.abs(clockT) < 0.35) {
     ctx.strokeStyle = "#ff4655"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc((currentReplay(profile)?.u ?? .5) * W, (currentReplay(profile)?.v ?? .5) * H, 46, 0, Math.PI * 2); ctx.stroke();
@@ -205,14 +263,15 @@ function drawTilted(ctx, W, H, profile) {
     }
     ctx.stroke();
   }
+  const labelPoints = [];
   for (const c of pack.callouts) {
     const [x, y] = project3d(c.u, c.v, 0, W, H);
     ctx.fillStyle = c.is_site ? "#ff4655" : "#e8ecf3";
     ctx.beginPath(); ctx.arc(x, y, c.is_site ? 5 : 3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.font = "600 13px system-ui"; ctx.fillStyle = "#fff";
-    ctx.fillText(c.callout, Math.min(x + 7, W - ctx.measureText(c.callout).width - 8), y - 4);
+    labelPoints.push({ ...c, x, y, hot: c.is_site });
   }
+  drawCalloutLabels(ctx, labelPoints, W, H);
   // Elevated supplement casts: stem from plane to cast height,
   // then the aim ray stub at that height.
   for (const a of profile.aim_arrows || []) {
