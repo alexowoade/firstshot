@@ -1,0 +1,368 @@
+{
+  "contacts": 412,
+  "seed": 20261224,
+  "draws": 1000,
+  "verdict": "robust",
+  "table": {
+    "joint_350": {
+      "counts": {
+        "die": 46,
+        "re-peek": 25,
+        "hold": 31,
+        "fall_back": 208,
+        "rotate": 41,
+        "unknown": 61
+      },
+      "share_80pct": {
+        "die": [
+          0.09,
+          0.132
+        ],
+        "re-peek": [
+          0.046,
+          0.077
+        ],
+        "hold": [
+          0.058,
+          0.092
+        ],
+        "fall_back": [
+          0.475,
+          0.536
+        ],
+        "rotate": [
+          0.079,
+          0.122
+        ],
+        "unknown": [
+          0.125,
+          0.172
+        ]
+      },
+      "top_outcome": "fall_back",
+      "labels_changed": 12,
+      "players_compared": 23,
+      "players_top_changed": 1
+    },
+    "joint_450": {
+      "counts": {
+        "die": 46,
+        "re-peek": 25,
+        "hold": 41,
+        "fall_back": 196,
+        "rotate": 41,
+        "unknown": 63
+      },
+      "share_80pct": {
+        "die": [
+          0.09,
+          0.132
+        ],
+        "re-peek": [
+          0.046,
+          0.077
+        ],
+        "hold": [
+          0.081,
+          0.118
+        ],
+        "fall_back": [
+          0.447,
+          0.506
+        ],
+        "rotate": [
+          0.079,
+          0.122
+        ],
+        "unknown": [
+          0.128,
+          0.178
+        ]
+      },
+      "top_outcome": "fall_back",
+      "labels_changed": 0,
+      "players_compared": 23,
+      "players_top_changed": 0
+    },
+    "joint_600": {
+      "counts": {
+        "die": 46,
+        "re-peek": 25,
+        "hold": 70,
+        "fall_back": 165,
+        "rotate": 41,
+        "unknown": 65
+      },
+      "share_80pct": {
+        "die": [
+          0.09,
+          0.132
+        ],
+        "re-peek": [
+          0.046,
+          0.077
+        ],
+        "hold": [
+          0.145,
+          0.194
+        ],
+        "fall_back": [
+          0.37,
+          0.434
+        ],
+        "rotate": [
+          0.079,
+          0.122
+        ],
+        "unknown": [
+          0.134,
+          0.182
+        ]
+      },
+      "top_outcome": "fall_back",
+      "labels_changed": 31,
+      "players_compared": 23,
+      "players_top_changed": 5
+    },
+    "repeek_radius_only_350": {
+      "counts": {
+        "die": 46,
+        "re-peek": 25,
+        "hold": 34,
+        "fall_back": 196,
+        "rotate": 41,
+        "unknown": 70
+      },
+      "share_80pct": {
+        "die": [
+          0.09,
+          0.132
+        ],
+        "re-peek": [
+          0.046,
+          0.077
+        ],
+        "hold": [
+          0.064,
+          0.1
+        ],
+        "fall_back": [
+          0.447,
+          0.506
+        ],
+        "rotate": [
+          0.079,
+          0.122
+        ],
+        "unknown": [
+          0.144,
+          0.196
+        ]
+      },
+      "top_outcome": "fall_back",
+      "labels_changed": 7,
+      "players_compared": 23,
+      "players_top_changed": 1
+    },
+    "repeek_radius_only_450": {
+      "counts": {
+        "die": 46,
+        "re-peek": 25,
+        "hold": 41,
+        "fall_back": 196,
+        "rotate": 41,
+        "unknown": 63
+      },
+      "share_80pct": {
+        "die": [
+          0.09,
+          0.132
+        ],
+        "re-peek": [
+          0.046,
+          0.077
+        ],
+        "hold": [
+          0.081,
+          0.118
+        ],
+        "fall_back": [
+          0.447,
+          0.506
+        ],
+        "rotate": [
+          0.079,
+          0.122
+        ],
+        "unknown": [
+          0.128,
+          0.178
+        ]
+      },
+      "top_outcome": "fall_back",
+      "labels_changed": 0,
+      "players_compared": 23,
+      "players_top_changed": 0
+    },
+    "repeek_radius_only_600": {
+      "counts": {
+        "die": 46,
+        "re-peek": 25,
+        "hold": 41,
+        "fall_back": 196,
+        "rotate": 41,
+        "unknown": 63
+      },
+      "share_80pct": {
+        "die": [
+          0.09,
+          0.132
+        ],
+        "re-peek": [
+          0.046,
+          0.077
+        ],
+        "hold": [
+          0.081,
+          0.118
+        ],
+        "fall_back": [
+          0.447,
+          0.506
+        ],
+        "rotate": [
+          0.079,
+          0.122
+        ],
+        "unknown": [
+          0.128,
+          0.178
+        ]
+      },
+      "top_outcome": "fall_back",
+      "labels_changed": 0,
+      "players_compared": 23,
+      "players_top_changed": 0
+    },
+    "reposition_min_only_350": {
+      "counts": {
+        "die": 46,
+        "re-peek": 25,
+        "hold": 31,
+        "fall_back": 208,
+        "rotate": 41,
+        "unknown": 61
+      },
+      "share_80pct": {
+        "die": [
+          0.09,
+          0.132
+        ],
+        "re-peek": [
+          0.046,
+          0.077
+        ],
+        "hold": [
+          0.058,
+          0.092
+        ],
+        "fall_back": [
+          0.475,
+          0.536
+        ],
+        "rotate": [
+          0.079,
+          0.122
+        ],
+        "unknown": [
+          0.125,
+          0.172
+        ]
+      },
+      "top_outcome": "fall_back",
+      "labels_changed": 12,
+      "players_compared": 23,
+      "players_top_changed": 1
+    },
+    "reposition_min_only_450": {
+      "counts": {
+        "die": 46,
+        "re-peek": 25,
+        "hold": 41,
+        "fall_back": 196,
+        "rotate": 41,
+        "unknown": 63
+      },
+      "share_80pct": {
+        "die": [
+          0.09,
+          0.132
+        ],
+        "re-peek": [
+          0.046,
+          0.077
+        ],
+        "hold": [
+          0.081,
+          0.118
+        ],
+        "fall_back": [
+          0.447,
+          0.506
+        ],
+        "rotate": [
+          0.079,
+          0.122
+        ],
+        "unknown": [
+          0.128,
+          0.178
+        ]
+      },
+      "top_outcome": "fall_back",
+      "labels_changed": 0,
+      "players_compared": 23,
+      "players_top_changed": 0
+    },
+    "reposition_min_only_600": {
+      "counts": {
+        "die": 46,
+        "re-peek": 25,
+        "hold": 50,
+        "fall_back": 165,
+        "rotate": 41,
+        "unknown": 85
+      },
+      "share_80pct": {
+        "die": [
+          0.09,
+          0.132
+        ],
+        "re-peek": [
+          0.046,
+          0.077
+        ],
+        "hold": [
+          0.099,
+          0.142
+        ],
+        "fall_back": [
+          0.37,
+          0.434
+        ],
+        "rotate": [
+          0.079,
+          0.122
+        ],
+        "unknown": [
+          0.179,
+          0.233
+        ]
+      },
+      "top_outcome": "fall_back",
+      "labels_changed": 31,
+      "players_compared": 23,
+      "players_top_changed": 4
+    }
+  }
+}
