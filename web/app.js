@@ -41,8 +41,8 @@ function drawCalloutLabels(ctx, points, W, H) {
     (b.hot - a.hot) || (b.is_site - a.is_site));
   for (const c of ordered) {
     const text = CALLOUT_SHORT[c.callout] || c.callout;
-    ctx.font = c.hot ? "600 13px system-ui" : "500 11px system-ui";
-    const w = ctx.measureText(text).width, h = c.hot ? 17 : 15;
+    ctx.font = c.hot ? "700 15px system-ui" : "600 13px system-ui";
+    const w = ctx.measureText(text).width, h = c.hot ? 19 : 17;
     const gap = 9;
     const spots = {
       right: [c.x + gap, c.y - h / 2],
@@ -72,18 +72,12 @@ function drawCalloutLabels(ctx, points, W, H) {
     }
     const { x, y } = best;
     placed.push({ x, y, w, h });
-    ctx.globalAlpha = c.hot ? 1 : 0.62;
-    if (c.hot) {
-      ctx.fillStyle = "rgba(0,0,0,.72)";
-      ctx.fillRect(x - 4, y - 2, w + 8, h + 3);
-      ctx.fillStyle = "#fff";
-    } else {
-      ctx.fillStyle = "rgba(255,255,255,.82)";
-    }
-    ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = 3;
-    ctx.strokeText(text, x, y + h - 4);
+    // Every label gets a dark pill: grey text on the grey minimap
+    // was too faint to read in the flat calibrated view.
+    ctx.fillStyle = c.hot ? "rgba(0,0,0,.82)" : "rgba(0,0,0,.66)";
+    ctx.fillRect(x - 4, y - 2, w + 8, h + 3);
+    ctx.fillStyle = "#fff";
     ctx.fillText(text, x, y + h - 4);
-    ctx.globalAlpha = 1;
   }
 }
 
