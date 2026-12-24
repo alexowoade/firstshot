@@ -125,7 +125,7 @@ Lower log loss is better. What this means for a coach:
 
 Holdout report: `reports/holdout.json`, from
 `scripts/holdout_forecast.py`. The sensitivity figures come from a run of
-`scripts/sensitivity_haven.py`; its report file is still to be added.
+`scripts/sensitivity_haven.py`; report in reports/sensitivity.json.
 
 ## JetBrains tooling
 
