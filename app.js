@@ -1,0 +1,492 @@
+"use strict";
+const OUTCOMES = ["fall_back", "re-peek", "hold", "rotate", "die"];
+const LABELS = { fall_back: "Reposition", "re-peek": "Re-peek", hold: "Hold",
+  rotate: "Rotate", die: "Die", unknown: "Unknown" };
+let pack = null;
+let tilted = false;
+let clockT = 8;
+let anchorIdx = 0;
+let playTimer = null;
+const minimap = new Image();
+minimap.src = "public/haven.png";
+
+function currentProfile() {
+  const slice = document.getElementById("slice").value;
+  const player = document.getElementById("player").value;
+  if (slice === "player") return [player, pack.players[player]];
+  if (slice === "baseline") return ["Haven baseline", pack.baseline];
+  const [kind, name] = slice.split(/-(.+)/);
+  const source = kind === "side" ? pack.by_side
+    : kind === "circuit" ? pack.by_circuit : pack.by_armor;
+  return [`${name} baseline`, source[name]];
+}
+
+function drawCanvas(profile) {
+  const canvas = document.getElementById("haven-canvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  if (minimap.complete && minimap.naturalWidth > 0) ctx.drawImage(minimap, 0, 0, W, H);
+  drawSectorTint(ctx, W, H);
+  const byCallout = {};
+  for (const c of pack.callouts) byCallout[c.callout] = c;
+  // Aggregate transition arcs, elevated with a soft shadow.
+  const transitions = []; // anchor branches are primary layer
+  const maxCount = Math.max(1, ...transitions.map(([, n]) => n));
+  ctx.lineCap = "round";
+  for (const [label, count] of transitions) {
+    const [from, to] = label.split(" -> ");
+    const a = byCallout[from], b = byCallout[to];
+    if (!a || !b) continue;
+    const x1 = a.u * W, y1 = a.v * H, x2 = b.u * W, y2 = b.v * H;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 46 - count * 4;
+    ctx.strokeStyle = "rgba(0,0,0,.55)";
+    ctx.lineWidth = 3 + 9 * (count / maxCount);
+    ctx.beginPath(); ctx.moveTo(x1, y1 + 7);
+    ctx.quadraticCurveTo(mx, my + 7, x2, y2 + 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(45,212,191,.88)";
+    ctx.lineWidth = 2 + 7 * (count / maxCount);
+    ctx.beginPath(); ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke();
+    ctx.fillStyle = "#ff4655";
+    ctx.beginPath(); ctx.arc(x2, y2, 6, 0, Math.PI * 2); ctx.fill();
+  }
+  // Same-zone holds: proportional rings, never vertical spikes.
+  if (false) for (const [callout, count] of profile.same_zone_holds || []) {
+    const c = byCallout[callout];
+    if (!c) continue;
+    ctx.strokeStyle = "rgba(251,191,36,.9)"; ctx.setLineDash([6,4]);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(c.u * W, c.v * H, 14 + Math.min(30, count * 1.6), 0,
+      Math.PI * 2);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(11,14,19,.86)";
+    ctx.beginPath();
+    ctx.arc(c.u*W + (14+Math.min(30,count*1.6))*.72,
+      c.v*H - (14+Math.min(30,count*1.6))*.72, 11, 0, Math.PI*2);
+    ctx.fill(); ctx.font = "700 11px system-ui"; ctx.fillStyle = "#fbbf24";
+    ctx.textAlign = "center";
+    ctx.fillText(String(count), c.u*W + (14+Math.min(30,count*1.6))*.72,
+      c.v*H - (14+Math.min(30,count*1.6))*.72 + 4);
+    ctx.textAlign = "left";
+  }
+  drawBranches(ctx, W, H, profile);
+  const active = new Set();
+  for (const [label] of profile.top_transitions || [])
+    label.split(" -> ").forEach(x => active.add(x));
+  for (const [callout] of profile.same_zone_holds || []) active.add(callout);
+  for (const c of pack.callouts) {
+    const x = c.u * W, y = c.v * H;
+    const hot = c.is_site || active.has(c.callout);
+    ctx.fillStyle = c.is_site ? "#ff4655" : "#e8ecf3";
+    ctx.globalAlpha = hot ? 1 : 0.45;
+    ctx.beginPath(); ctx.arc(x, y, c.is_site ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+    ctx.font = hot ? "600 15px system-ui" : "500 12px system-ui";
+    if (hot) {
+      ctx.fillStyle = "rgba(0,0,0,.72)";
+      const w = ctx.measureText(c.callout).width;
+      const lx = Math.min(x + 8, W - w - 12);
+      ctx.fillRect(lx, y - 18, w + 8, 21);
+      ctx.fillStyle = "#fff";
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+    }
+    ctx.fillText(c.callout, Math.min(x + 12, W - ctx.measureText(c.callout).width - 8), y - 3);
+    ctx.globalAlpha = 1;
+  }
+  if (Math.abs(clockT) < 0.35) {
+    ctx.strokeStyle = "#ff4655"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc((currentReplay(profile)?.u ?? .5) * W, (currentReplay(profile)?.v ?? .5) * H, 46, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = "700 20px system-ui"; ctx.fillStyle = "#fff";
+    ctx.fillText("FIRST CONTACT", (currentReplay(profile)?.u ?? .5) * W - 78, (currentReplay(profile)?.v ?? .5) * H - 58);
+  }
+}
+
+const SECTOR_TINT = { A: "rgba(255,70,85,.10)", B: "rgba(251,191,36,.10)",
+  C: "rgba(45,212,191,.10)", Mid: "rgba(129,140,248,.12)" };
+let tintCanvas = null;
+function drawSectorTint(ctx, W, H) {
+  // Nearest-anchor sector tint (Voronoi), not architectural borders.
+  if (!tintCanvas) {
+    const S = 180;
+    tintCanvas = document.createElement("canvas");
+    tintCanvas.width = S; tintCanvas.height = S;
+    const tctx = tintCanvas.getContext("2d");
+    const img = tctx.createImageData(S, S);
+    const rgb = { A:[255,70,85], B:[251,191,36], C:[45,212,191],
+      Mid:[129,140,248] };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let best = null, bestD = 1e9;
+      for (const c of pack.callouts) {
+        if (!rgb[c.sector]) continue;
+        const d = (c.u * S - x) ** 2 + (c.v * S - y) ** 2;
+        if (d < bestD) { bestD = d; best = c.sector; }
+      }
+      const i = (y * S + x) * 4;
+      if (best) { img.data.set([...rgb[best], 26], i); }
+    }
+    tctx.putImageData(img, 0, 0);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(tintCanvas, 0, 0, W, H);
+  ctx.font = "700 22px system-ui"; ctx.fillStyle = "rgba(255,255,255,.75)";
+  ctx.fillText("nearest-anchor sector", 14, H - 14);
+}
+
+function drawAim(ctx, W, H, profile) {
+  // Aggregate aim arrows: consistent direction only (n>=3, R>=0.5),
+  // 5 m world stub projected through swapped UV in the pack builder.
+  for (const a of profile.aim_arrows || []) {
+    if (a.median_dt_s != null && clockT < a.median_dt_s) continue;
+    const x1 = a.u * W, y1 = a.v * H, x2 = a.u2 * W, y2 = a.v2 * H;
+    const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+    grad.addColorStop(0, a.side === "ally" ? "#38bdf8" : "#f472b6");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.strokeStyle = grad; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(x1, y1, 4, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const m of profile.cast_markers || []) {
+    if (m.median_dt_s != null && clockT < m.median_dt_s) continue;
+    ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(m.u * W, m.v * H, 7, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+// Tilted tactical plane: honest 3D camera over a flat verified
+// minimap (z=0, zero fake walls). Movement stays flat because
+// snapshot height is not in the feed. Only supplement cast
+// points and aim rays elevate, by height vs callout anchor.
+function project3d(u, v, heightM, W, H) {
+  const tilt = 0.62; // radians about x-axis
+  const scale = W * 0.96;
+  const x = (u - 0.5) * scale;
+  const yPlane = (v - 0.5) * scale;
+  const z = (heightM || 0) / 133 * scale; // Haven UV span ~133 m
+  const y = yPlane * Math.cos(tilt) - z * Math.sin(tilt);
+  const depth = yPlane * Math.sin(tilt) + z * Math.cos(tilt);
+  const persp = 1 + depth / (W * 2.4);
+  return [W / 2 + x * persp, H * 0.50 + y * persp];
+}
+
+function drawTilted(ctx, W, H, profile) {
+  ctx.fillStyle = "#05070a"; ctx.fillRect(0, 0, W, H);
+  // Warp minimap in horizontal strips onto the z=0 plane.
+  if (minimap.complete && minimap.naturalWidth > 0) {
+    const strips = 72;
+    for (let i = 0; i < strips; i++) {
+      const v0 = i / strips, v1 = (i + 1) / strips;
+      const [x0, y0] = project3d(0, v0, 0, W, H);
+      const [x1] = project3d(1, v0, 0, W, H);
+      const [, y1] = project3d(0, v1, 0, W, H);
+      ctx.drawImage(minimap, 0, v0 * minimap.height,
+        minimap.width, minimap.height / strips + 1,
+        x0, y0, x1 - x0, Math.max(1, y1 - y0 + 1));
+    }
+  }
+  const byCallout = {};
+  for (const c of pack.callouts) byCallout[c.callout] = c;
+  // All-anchor transitions, neutral so outcome colours stay readable.
+  for (const [label, count] of clockT >= 0 ? (profile.top_transitions || []) : []) {
+    const [from, to] = label.split(" -> ");
+    const a = byCallout[from], b = byCallout[to];
+    if (!a || !b) continue;
+    ctx.strokeStyle = "rgba(255,255,255,.28)";
+    ctx.lineWidth = 1 + Math.min(4, count / 3);
+    ctx.beginPath();
+    for (let t = 0; t <= 1.001; t += 0.05) {
+      const u = a.u + (b.u - a.u) * t;
+      const v = a.v + (b.v - a.v) * t;
+      const [x, y] = project3d(u, v, 0, W, H);
+      t === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  for (const c of pack.callouts) {
+    const [x, y] = project3d(c.u, c.v, 0, W, H);
+    ctx.fillStyle = c.is_site ? "#ff4655" : "#e8ecf3";
+    ctx.beginPath(); ctx.arc(x, y, c.is_site ? 5 : 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "600 13px system-ui"; ctx.fillStyle = "#fff";
+    ctx.fillText(c.callout, Math.min(x + 7, W - ctx.measureText(c.callout).width - 8), y - 4);
+  }
+  // Elevated supplement casts: stem from plane to cast height,
+  // then the aim ray stub at that height.
+  for (const a of profile.aim_arrows || []) {
+    if (a.median_dt_s != null && clockT < a.median_dt_s) continue;
+    const adj = a.height_above_standing_m || 0;
+    const h = Math.abs(adj) >= 1.5 ? Math.max(0, adj) : 0;
+    const [gx, gy] = project3d(a.u, a.v, 0, W, H);
+    const [x1, y1] = project3d(a.u, a.v, h, W, H);
+    const [x2, y2] = project3d(a.u2, a.v2, h, W, H);
+    ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+    grad.addColorStop(0, a.side === "ally" ? "#38bdf8" : "#f472b6");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.strokeStyle = grad; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(x1, y1, 4, 0, Math.PI * 2); ctx.fill();
+    if (h >= 1) {
+      ctx.font = "600 12px system-ui"; ctx.fillStyle = "#fff";
+      ctx.fillText(`+${adj} m above standing vs ${a.callout}`,
+        x1 + 8, y1 - 6);
+    }
+  }
+  const rep = currentReplay(profile);
+  if (rep && clockT >= 0) for (const [bi, b] of rep.branches.entries()) {
+    const prog = (b.median_first_move_s==null||b.median_end_s==null) ? 1 : Math.max(0, Math.min(1,(clockT-b.median_first_move_s)/Math.max(0.5,b.median_end_s-b.median_first_move_s)));
+    const [x1, y1] = project3d(rep.u, rep.v, 0, W, H);
+    const [x2, y2] = project3d(
+      rep.u + (b.end_u - rep.u) * prog,
+      rep.v + (b.end_v - rep.v) * prog, 0, W, H);
+    ctx.strokeStyle = BRANCH_COLORS[b.outcome] || "#fff";
+    ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    const r = 18 + bi * 9; // one ring per branch, flattened by the tilt
+    if (b.same_zone) ctx.ellipse(x1, y1, r, r * Math.cos(0.62), 0, 0, Math.PI * 2 * Math.max(prog, .05));
+    else { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.font = "700 18px system-ui"; ctx.fillStyle = "rgba(255,255,255,.85)";
+  if (rep && clockT >= 0) drawContact(ctx, ...project3d(rep.u, rep.v, 0, W, H));
+  ctx.fillText("flat plane z=0 · grey = transitions from all anchors", 14, H - 14);
+}
+
+const BRANCH_COLORS = { fall_back:"#2dd4bf", "re-peek":"#fbbf24", hold:"#e8ecf3",
+  rotate:"#818cf8", die:"#ff4655" };
+function drawContact(ctx, x, y) {
+  ctx.save(); ctx.fillStyle = "#ff4655"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function branchTiming(b) {
+  if (b.count < 3) return " (timing suppressed, n<3)";
+  if (b.median_death_s != null) return `, median death ${b.median_death_s}s`;
+  if (b.median_second_contact_s != null) return `, median second contact ${b.median_second_contact_s}s`;
+  if (b.median_first_move_s != null && b.median_end_s != null)
+    return `, first move ${b.median_first_move_s}s, settle ${b.median_end_s}s`;
+  return " (timing not recorded)";
+}
+function currentReplay(profile) {
+  const reps = profile.anchor_replays || [];
+  return reps[Math.min(anchorIdx, Math.max(0, reps.length - 1))] || null;
+}
+function drawBranches(ctx, W, H, profile) {
+  const rep = currentReplay(profile);
+  if (!rep || clockT < 0) return;
+  const x1 = rep.u * W, y1 = rep.v * H;
+  rep.branches.forEach((b, bi) => {
+    const prog = (b.median_first_move_s==null||b.median_end_s==null) ? 1 : Math.max(0, Math.min(1,(clockT-b.median_first_move_s)/Math.max(0.5,b.median_end_s-b.median_first_move_s)));
+    ctx.strokeStyle = BRANCH_COLORS[b.outcome] || "#fff";
+    ctx.lineWidth = 2 + Math.min(6, b.count);
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    if (b.same_zone) {
+      ctx.arc(x1, y1, 20 + bi * 11, 0,
+        Math.PI * 2 * Math.max(prog, 0.05));
+    } else {
+      const x2 = b.end_u * W, y2 = b.end_v * H;
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + (x2 - x1) * prog, y1 + (y2 - y1) * prog);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    const ex = b.same_zone ? x1 + (20 + bi * 11) : x1 + (b.end_u * W - x1) * prog;
+    const ey = b.same_zone ? y1 : y1 + (b.end_v * H - y1) * prog;
+    ctx.fillStyle = BRANCH_COLORS[b.outcome] || "#fff";
+    ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2); ctx.fill();
+  });
+  drawContact(ctx, x1, y1);
+}
+
+function render() {
+  const [title, profile] = currentProfile();
+  if (!profile) return;
+  document.getElementById("verdict-title").textContent =
+    `${title}: next decision after first contact`;
+  const known = profile.forecast.known_rounds;
+  const total = profile.contacts;
+  let html = `<p>${profile.lethal} lethal of ${total} first contacts. ` +
+    `Known outcomes ${known}, unknown ${profile.unknown}.</p>`;
+  for (const outcome of OUTCOMES) {
+    const n = profile.outcomes[outcome] || 0;
+    const pct = known ? Math.round(100 * n / known) : 0;
+    html += `<div class="bar-row"><span>${LABELS[outcome]}</span>` +
+      `<span class="bar-track"><span class="bar-fill ${outcome}" ` +
+      `style="display:block;width:${pct}%"></span></span>` +
+      `<span>${n} of ${known} (${pct}%)</span></div>`;
+  }
+  html += `<div class="bar-row"><span>Unknown</span>` +
+    `<span class="bar-track"><span class="bar-fill unknown" ` +
+    `style="display:block;width:${total ? Math.round(100 * profile.unknown / total) : 0}%"></span></span>` +
+    `<span>${profile.unknown} of ${total}</span></div>`;
+  document.getElementById("outcome-bars").innerHTML = html;
+
+  const f = profile.forecast;
+  document.getElementById("forecast").innerHTML = f.top
+    ? `<p>Forecast: <strong>${LABELS[f.top.label]}</strong> ` +
+      `${f.top.range_pct} (80% credible interval, ${f.top.count} of ` +
+      `${f.known_rounds} known, confidence ${f.confidence_tier}).</p>`
+    : f.split ? "<p>Forecast: outcomes are split; no confident advice.</p>" : "<p>Forecast: not enough known rounds.</p>";
+  document.getElementById("punish-cue").textContent = profile.punish_cue;
+  const heights = {};
+  for (const a of [...(profile.aim_arrows || []),
+                   ...(profile.cast_markers || [])]) {
+    if (a.height_above_standing_m !== null &&
+        a.height_above_standing_m !== undefined &&
+        Math.abs(a.height_above_standing_m) >= 1.5) {
+      heights[`${a.ability} at ${a.callout}`] =
+        `${a.ability}: cast ${Math.abs(a.height_above_standing_m)} m ` +
+        `${a.height_above_standing_m >= 0 ? "above" : "below"} standing ` +
+        `height at the ${a.callout} anchor (n=${a.n})`;
+    }
+  }
+  document.getElementById("utility").innerHTML =
+    ((profile.utility_top || []).map(([name, n]) =>
+      `<li>${name}: ${n}</li>`).join("") +
+     Object.values(heights).slice(0, 6).map(h => `<li>${h}</li>`).join(""))
+    || "<li>No casts recorded.</li>";
+  document.querySelector(".tag").hidden = !(profile.aim_arrows || []).length;
+  document.getElementById("transitions").innerHTML = !(profile.top_transitions || []).length ? "" :
+    "<h3>Top start to next callout</h3><ul>" +
+    (profile.top_transitions || []).map(([label, n]) =>
+      `<li>${label}: ${n}</li>`).join("") + "</ul>";
+  document.getElementById("brief-body").innerHTML =
+    `<p><strong>${title}</strong>, Haven. ${profile.lethal} lethal of ` +
+    `${total} first Operator contacts. Known outcomes ${known}, ` +
+    `unknown ${profile.unknown}.</p>` +
+    `<p class="brief-cue"><strong>Punish cue:</strong> ${profile.punish_cue}</p><ul>` +
+    OUTCOMES.map(o => `<li>${LABELS[o]}: ${profile.outcomes[o] || 0} ` +
+      `of ${known}</li>`).join("") +
+      `<li>Unknown: ${profile.unknown} of ${total}</li></ul>` +
+      (currentReplay(profile) ? `<p>Branches from ${currentReplay(profile).anchor_callout}: ` +
+        currentReplay(profile).branches.map(b =>
+          `${LABELS[b.outcome]} to ${b.next_callout} ${b.count}/${b.of_known}`).join("; ") + `</p>` : "") +
+    `<p>${document.getElementById("forecast").textContent}</p>` +
+    `<p>Top transitions: ${(profile.top_transitions || [])
+      .map(([l, n]) => `${l} (${n})`).join("; ")}.</p>` +
+    `<p>Honest limits: ${pack.honest_limits.join(" ")}</p>`;
+  const rep = currentReplay(profile);
+  document.getElementById("anchor-chips").innerHTML =
+    (profile.anchor_replays || []).map((r, i) =>
+      `<button type="button" class="chip${i === anchorIdx ? " active" : ""}" data-anchor="${i}">${r.anchor_callout} (${r.contacts})</button>`).join("");
+  document.querySelectorAll("[data-anchor]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      anchorIdx = parseInt(btn.dataset.anchor, 10); render();
+    }));
+  document.getElementById("anchor-meta").textContent = rep
+    ? `${rep.lethal} lethal, known ${rep.known_rounds}, unknown ${rep.unknown_rounds}`
+    : "";
+  document.getElementById("branch-summary").innerHTML = rep
+    ? `<h3>Branches from ${rep.anchor_callout}</h3><ul>` +
+      rep.branches.map(b =>
+        `<li>${LABELS[b.outcome]} to ${b.next_callout}: ${b.count} of ${b.of_known} known${branchTiming(b)}</li>`).join("") +
+      `</ul>` + (rep.utility_beats.length ? `<p>Utility beats: ${rep.utility_beats.slice(0,6).map(u =>
+        `${u.ability} ${u.median_dt_s}s (n=${u.n})`).join("; ")}</p>` : "")
+    : "";
+  const canvas = document.getElementById("haven-canvas");
+  if (tilted) {
+    drawTilted(canvas.getContext("2d"), canvas.width, canvas.height,
+      profile);
+  } else {
+    try { drawCanvas(profile); } catch (err) {
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.font = "700 18px system-ui";
+      console.error(err);
+    }
+    try { drawAim(canvas.getContext("2d"), canvas.width, canvas.height, profile); }
+    catch (err) { console.error(err); }
+  }
+}
+
+async function init() {
+  try {
+  const res = await fetch("public/haven_pack.json");
+  if (!res.ok) throw new Error(res.status);
+  pack = await res.json();
+  } catch (err) { document.getElementById("verdict-title").textContent="Data failed to load. Refresh or check haven_pack.json."; return; }
+  document.getElementById("event-definition").textContent =
+    `Event: ${pack.event_definition}. ${pack.contacts} Haven contacts ` +
+    `from ${pack.series_scanned} series.`;
+  const select = document.getElementById("player");
+  for (const name of Object.keys(pack.players)) {
+    const opt = document.createElement("option");
+    opt.value = name;
+    const meta = (pack.player_meta || {})[name] || {};
+    const badge = meta.circuit === "VCT" ? "VCT"
+      : meta.circuit ? "GC" : "";
+    opt.textContent = badge ? `${name} [${badge}] (${pack.players[name].contacts})` : `${name} (${pack.players[name].contacts})`;
+    select.appendChild(opt);
+  }
+  document.getElementById("limits").innerHTML =
+    pack.honest_limits.map(l => `<li>${l}</li>`).join("");
+  select.addEventListener("change", () => {
+    document.getElementById("slice").value = "player";
+    anchorIdx = 0; clearInterval(playTimer); playTimer = null; render();
+  });
+  document.getElementById("slice").addEventListener("change", () => {
+    anchorIdx = 0; clearInterval(playTimer); playTimer = null; render();
+  });
+  document.getElementById("print-brief").addEventListener("click", () => {
+    clearInterval(playTimer); playTimer = null;
+    document.getElementById("play").textContent = "Play";
+    setClock(8);
+    const canvas = document.getElementById("haven-canvas");
+    document.getElementById("brief-map-img").src =
+      canvas.toDataURL("image/png");
+    document.getElementById("brief-map-caption").textContent =
+      `${tilted ? "Tilted tactical plane" : "Calibrated Haven Canvas"}, snapshot at print time.`;
+    window.print();
+  });
+  document.getElementById("toggle-tilt").addEventListener("click", (e) => {
+    tilted = !tilted;
+    e.target.textContent = tilted ? "Flat calibrated canvas"
+      : "Tilted tactical plane";
+    render();
+  });
+  const clock = document.getElementById("clock");
+  const clockLabel = document.getElementById("clock-label");
+  const setClock = (t) => {
+    clockT = Math.max(-4, Math.min(8, t));
+    clock.value = clockT;
+    clockLabel.textContent = `T ${clockT >= 0 ? "+" : ""}${clockT.toFixed(1)}s`;
+    document.getElementById("clock-phase").textContent =
+      clockT < -0.1 ? "Pre-contact utility" : clockT <= 0.6
+      ? "First Operator contact" : clockT < 8
+      ? "Post-contact decision" : "Decision settled";
+    render();
+  };
+  clock.addEventListener("input", () => setClock(parseFloat(clock.value)));
+  document.getElementById("reset-clock").addEventListener("click", () => {
+    clearInterval(playTimer); playTimer = null;
+    document.getElementById("play").textContent = "Play"; setClock(-4);
+  });
+  document.getElementById("play").addEventListener("click", (e) => {
+    if (playTimer) { clearInterval(playTimer); playTimer = null;
+      e.target.textContent = "Play"; return; }
+    e.target.textContent = "Pause";
+    if (clockT >= 8) setClock(-4);
+    playTimer = setInterval(() => {
+      if (clockT >= 8) { clearInterval(playTimer); playTimer = null;
+        document.getElementById("play").textContent = "Play"; return; }
+      setClock(Math.round((clockT + 0.2) * 10) / 10);
+    }, 160);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (/SELECT|INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.code === "Space") { e.preventDefault(); document.getElementById("play").click(); }
+    else if (e.key === "r" || e.key === "R") document.getElementById("reset-clock").click();
+    else if (e.key === "t" || e.key === "T") document.getElementById("toggle-tilt").click();
+    else if (e.key === "ArrowLeft") setClock(Math.round((clockT - 0.2) * 10) / 10);
+    else if (e.key === "ArrowRight") setClock(Math.round((clockT + 0.2) * 10) / 10);
+  });
+  minimap.addEventListener("load", render);
+  render();
+}
+init();

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Shot: Haven Operator next-decision scout</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>First Shot</h1>
+  <p class="sub">The enemy Operator makes first contact on Haven.
+  What does that player do next, and how do we punish it?</p>
+  <p class="honest" id="event-definition"></p>
+  <p class="evidence-strip">412 Haven contacts · 131 series · VCT 112 / Game Changers 300 · 391 lethal</p>
+</header>
+
+<section class="controls">
+  <label>Opponent
+    <select id="player"></select>
+  </label>
+  <label>View
+    <select id="slice">
+      <option value="player">Player profile</option>
+      <option value="baseline">Haven baseline (all contacts)</option>
+      <option value="circuit-VCT">VCT baseline</option>
+      <option value="circuit-Game Changers">Game Changers baseline</option>
+      <option value="side-defender">Defense baseline</option>
+      <option value="side-attacker">Attack baseline</option>
+      <option value="armor-Full">Full armor baseline</option>
+      <option value="armor-Light">Light armor baseline</option>
+      <option value="armor-Glass">Glass (no armor) baseline</option>
+    </select>
+  </label>
+  <button id="print-brief" type="button">Print one-page brief</button>
+  <button id="toggle-tilt" type="button">Tilted tactical plane</button>
+</section>
+
+<main>
+  <section class="map-panel">
+    <h2>Calibrated Haven Canvas <span class="tag">with cast direction</span></h2>
+    <div class="anchor-strip"><span>Contact anchor:</span>
+      <span id="anchor-chips"></span>
+      <span id="anchor-meta" class="note"></span></div>
+    <div class="map-stage">
+      <canvas id="haven-canvas" width="720" height="720"
+        aria-label="Haven minimap with callout anchors and start to next callout transitions"></canvas>
+    </div>
+    <div class="replay-bar">
+      <button id="play" type="button">Play</button>
+      <button id="reset-clock" type="button">Reset</button>
+      <input id="clock" type="range" min="-4" max="8" step="0.1" value="8">
+      <span id="clock-label">T +8.0s</span>
+      <span id="clock-phase" class="phase-pill">Decision settled</span>
+    </div>
+    <p class="note">Keyboard: Space Play/Pause · R Reset · T Tilted plane · Left/Right step 0.2s</p>
+    <div class="legend">
+      <span><i class="dot dot-contact"></i>First contact</span>
+      <span><i class="dot dot-move"></i>Reposition</span>
+      <span><i class="dot dot-repeek"></i>Re-peek</span>
+      <span><i class="dot dot-hold"></i>Hold</span>
+      <span><i class="dot dot-rotate"></i>Rotate</span>
+      <span><i class="dot dot-die"></i>Die</span>
+      <span>Ring = same callout, line = new callout</span>
+      <span><i class="dot dot-ally"></i>Ally cast</span>
+      <span><i class="dot dot-enemy"></i>Enemy cast</span>
+    </div>
+    <details class="note"><summary>How to read this map</summary><p>Timeline is a representative aggregate sequence
+    using observed median first-move timing, not a single raw match
+    trace. Verified UV projection, public callout anchors.
+    Branches are aggregate start to next callout transitions. Nearest-callout zones are approximations, not polygons.
+    Sector tint is nearest-anchor sector, not architectural borders. Cast arrows show only when cast direction is consistent (n>=3, mean resultant R>=0.5); otherwise casts are markers. Cast height is relative to the nearest public callout anchor. Tilted tactical plane: flat verified minimap at z=0, movement flat (height not in feed), only cast points rise above plane.</p></details>
+    <div id="branch-summary"></div>
+    <div id="transitions"></div>
+  </section>
+
+  <section class="verdict">
+    <h2 id="verdict-title">Next decision</h2>
+    <div class="cue" id="punish-cue"></div>
+    <div id="forecast"></div>
+    <div id="outcome-bars"></div>
+    <p class="note">Why trust this: denominators shown, unknown explicit, split outcomes decline advice, timings suppressed under n=3, no raw GRID data.</p>
+    <h3>Utility around first contact (-4s to +4s)</h3>
+    <ul id="utility"></ul>
+    <h3>Honest limits</h3>
+    <ul id="limits"></ul>
+  </section>
+</main>
+
+<section id="brief" class="brief">
+  <h2>Anti-Operator Brief: Haven</h2>
+  <div class="brief-grid"><div id="brief-body"></div>
+  <figure class="brief-figure"><img id="brief-map-img"
+    alt="Calibrated Haven Canvas snapshot">
+  <figcaption id="brief-map-caption">Calibrated Haven Canvas snapshot at print time.</figcaption>
+  </figure></div>
+</section>
+
+<footer>
+  <p>Aggregate counts only. No raw GRID data in this demo.
+  Solo entry by Alex Owoade. AI and JetBrains workflow: AI_SHOWCASE.md.
+  Map image and callouts from valorant-api.com. First Shot was created under
+  Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games.
+  Riot Games does not endorse or sponsor this project.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
