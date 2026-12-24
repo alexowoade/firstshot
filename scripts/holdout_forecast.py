@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Pre-registered holdout test on later series. NOT YET RUN.
+"""Pre-registered holdout test on later series.
 
-No results are recorded until this runs on the licensed GRID data.
+Result: reports/holdout.json, summarised in README.md.
 
 Method, fixed on 24 December 2026 before any result was seen:
 1. Within each circuit, the earliest 70% of selected series train and
@@ -188,7 +188,7 @@ def evaluate(contacts, labels, test_ids):
 
 def main(argv=None):
     args = parser("Haven forecast holdout",
-                  "reports/holdout_forecast.json").parse_args(argv)
+                  "reports/holdout.json").parse_args(argv)
     loaded = load(args)
     if loaded is None:
         return 1

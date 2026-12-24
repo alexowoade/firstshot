@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Pre-registered sensitivity check: 350 / 450 / 600 cm. NOT YET RUN.
+"""Pre-registered sensitivity check: 350 / 450 / 600 cm.
 
-No results are recorded until this runs on the licensed GRID data.
+Result: summarised in README.md.
 
 Method, fixed on 24 December 2026 before any result was seen:
 1. Read each Haven first contact once, same series as the pack.
@@ -214,7 +214,7 @@ def parser(description, out):
 
 def main(argv=None):
     args = parser("Haven threshold sensitivity",
-                  "reports/sensitivity_haven.json").parse_args(argv)
+                  "reports/sensitivity.json").parse_args(argv)
     loaded = load(args)
     if loaded is None:
         return 1

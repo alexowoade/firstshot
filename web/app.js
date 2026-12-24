@@ -331,7 +331,7 @@ function render() {
   document.getElementById("forecast").innerHTML = f.top
     ? `<p class="call"><strong>${LABELS[f.top.label]}</strong> ` +
       `<span>${f.top.count} of ${f.known_rounds} known rounds.</span></p> ` +
-      `<p class="range">Likely range ${f.top.range_pct.replace("-", " to ")} (80% interval). ` +
+      `<p class="range">Historical tendency: ${f.top.range_pct.replace("-", " to ")} (80% interval). ` +
       `${profile.unknown} of ${total} unknown.</p>`
     : `<p class="call"><strong>${f.split ? "Split" : "Too few"}</strong> ` +
       `<span>No single habit in ${f.known_rounds} known rounds</span></p>`;

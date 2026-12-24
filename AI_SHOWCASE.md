@@ -51,3 +51,22 @@ Claude edited the files and ran the checks below. No Junie work here.
   with the method and pass rule fixed in advance. Both were exercised on
   made-up data only. Neither has run on GRID data, so there are no
   results to claim.
+
+## 24 December 2026 redesign and validation with Claude Opus
+- Claude rendered three first-screen designs from the real pack. Alex
+  chose the broadcast layout: cue banner, map left, verdict right. A
+  timeline-first design was ranked last because only 1 of 31 players has
+  a branch with three or more rounds, so it would be empty for the rest.
+- Both validation scripts were then run on the GRID data, away from this
+  PC. Alex supplied the results. Claude checked `reports/holdout.json`
+  against the pack and the pass rule before writing it up. The
+  sensitivity figures are recorded as Alex reported them, because that
+  report file was not available to check.
+- Labels came out robust. The player holdout was inconclusive: 5 usable
+  test rounds against a minimum of 30, and player history did worse than
+  the baseline on those 5. The pass rule was not changed. The app and
+  README now say "historical tendency", not "forecast" or "likely".
+- The new wording pushed the baseline brief onto a second page. The print
+  test caught it, the print spacing was tightened, and all 114
+  combinations of view and contact spot were measured to fit on one page
+  (Letter and A4). 37 tests pass.

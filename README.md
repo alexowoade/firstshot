@@ -65,8 +65,8 @@ Started 24 December 2026. Data gate PASS for a Haven-first build:
 80-series balanced scan found 640 first Operator contacts, 627
 verifiable within 10 s. Haven extraction over 131 series found 412
 contacts, 391 lethal, 355 defender-side. Coach layer (die, re-peek,
-hold, reposition, rotate, unknown), Haven zones and an honest forecast with
-unknown kept explicit are in `src/`. Haven baseline: reposition 196,
+hold, reposition, rotate, unknown), Haven zones and historical tendency
+counts with unknown kept explicit are in `src/`. Haven baseline: reposition 196,
 re-peek 25, hold 41, die 46, rotate 41, unknown 63 of 412. Single-screen UI
 in `web/` with Calibrated Haven Canvas (with cast direction), tilted
 tactical plane toggle and printable one-page brief. See
@@ -99,20 +99,29 @@ STL_DATA_DIR=../stl-hackathon-2026-grid-starter \
 python3 -m unittest discover -s tests
 ```
 
-## Validation: planned, not yet run
+## Validation results
 
-Both methods were fixed in code before any result was seen. There are
-no results to report yet, and none are claimed.
+Both methods and pass rules were fixed in code before any result was
+seen, then run on the full 131-series Haven selection (412 contacts).
 
-| Question | Script | Result |
+| Question | Verdict | Result |
 |---|---|---|
-| Do the labels hold at 350, 450 and 600 cm? | `scripts/sensitivity_haven.py` | Not yet run |
-| Does a player's history predict later series better than the Haven baseline? | `scripts/holdout_forecast.py` | Not yet run |
+| Do the labels hold at 350, 450 and 600 cm? | **Robust** | Reposition is the top outcome at all three. 12 and 31 of 412 labels change against the shipped 450 cm. |
+| Does a player's own history predict later series better than the Haven baseline? | **Inconclusive** | Only 5 test rounds came from players with enough history, and the rule needs 30. On those 5, player history did worse: log loss 1.44 against 1.19. |
+| Does the Haven baseline beat a uniform guess on later series? | Yes, on this split | Log loss 1.32 against 1.61 over 117 known test rounds. Its top choice was right 54% of the time, against 20% for a uniform guess. |
 
-Each script states its method and pass rule at the top. Both stop
-without writing a report if the data is missing or the shipped counts
-are not reproduced. Until the holdout passes, read "forecast" in the
-app as a summary of past rounds, not proven prediction.
+Lower log loss is better. What this means for a coach:
+
+- Player profiles show **historical tendency**: what a player did in past
+  rounds. They are not shown to predict that player's next round.
+- The baseline always names one outcome, Reposition. It is a useful
+  starting point, not a read on one opponent.
+- The 450 cm threshold was chosen using all 412 contacts, so the holdout
+  tests the predictions, not the labels.
+
+Holdout report: `reports/holdout.json`, from
+`scripts/holdout_forecast.py`. The sensitivity figures come from a run of
+`scripts/sensitivity_haven.py`; its report file is still to be added.
 
 ## JetBrains tooling
 

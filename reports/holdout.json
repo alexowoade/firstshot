@@ -1,0 +1,68 @@
+{
+  "train_contacts": 269,
+  "test_contacts": 143,
+  "train_unknown_rate": 0.138,
+  "test_unknown_rate": 0.182,
+  "scores": {
+    "all_test": {
+      "uniform": {
+        "n": 117,
+        "log_loss": 1.6094,
+        "brier": 0.8,
+        "top_choice": 0.2
+      },
+      "haven": {
+        "n": 117,
+        "log_loss": 1.3248,
+        "brier": 0.6568,
+        "top_choice": 0.5385
+      },
+      "circuit": {
+        "n": 117,
+        "log_loss": 1.3363,
+        "brier": 0.6588,
+        "top_choice": 0.5385
+      }
+    },
+    "eligible_players": {
+      "uniform": {
+        "n": 5,
+        "log_loss": 1.6094,
+        "brier": 0.8,
+        "top_choice": 0.2
+      },
+      "haven": {
+        "n": 5,
+        "log_loss": 1.1897,
+        "brier": 0.5932,
+        "top_choice": 0.6
+      },
+      "circuit": {
+        "n": 5,
+        "log_loss": 1.222,
+        "brier": 0.6032,
+        "top_choice": 0.6
+      },
+      "player_only": {
+        "n": 5,
+        "log_loss": 1.4424,
+        "brier": 0.7296,
+        "top_choice": 0.4
+      }
+    }
+  },
+  "player_minus_haven_log_loss_90pct": [
+    0.1385,
+    0.7096
+  ],
+  "intervals": {
+    "players": 0,
+    "inside": 0,
+    "expected_inside": 0.0
+  },
+  "verdict": "inconclusive",
+  "train_series": 90,
+  "test_series": 41,
+  "seed": 20261224,
+  "draws": 2000
+}

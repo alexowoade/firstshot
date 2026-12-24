@@ -3,6 +3,7 @@ nothing here is a result about Haven."""
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -86,6 +87,21 @@ class Holdout(unittest.TestCase):
         self.assertEqual(report["scores"]["eligible_players"]
                          ["player_only"]["n"], 40)
         self.assertEqual(report["verdict"], "forecast")
+
+
+class PublishedHoldout(unittest.TestCase):
+    def test_report_follows_its_own_rules(self):
+        root = Path(__file__).resolve().parents[1]
+        report = json.loads((root / "reports" / "holdout.json").read_text())
+        pack = json.loads((root / "web" / "public" / "haven_pack.json")
+                          .read_text(encoding="utf-8"))
+        self.assertEqual(report["train_contacts"] + report["test_contacts"],
+                         pack["contacts"])
+        self.assertEqual(report["train_series"] + report["test_series"],
+                         pack["series_scanned"])
+        scored = report["scores"]["eligible_players"]["player_only"]["n"]
+        self.assertEqual(report["verdict"], holdout.verdict(
+            scored, report["player_minus_haven_log_loss_90pct"]))
 
 
 class MissingData(unittest.TestCase):
