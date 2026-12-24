@@ -312,8 +312,7 @@ function render() {
     `${title}: next decision after first contact`;
   const known = profile.forecast.known_rounds;
   const total = profile.contacts;
-  let html = `<p>${profile.lethal} lethal of ${total} first contacts. ` +
-    `Known outcomes ${known}, unknown ${profile.unknown}.</p>`;
+  let html = "";
   for (const outcome of OUTCOMES) {
     const n = profile.outcomes[outcome] || 0;
     const pct = known ? Math.round(100 * n / known) : 0;
@@ -330,11 +329,16 @@ function render() {
 
   const f = profile.forecast;
   document.getElementById("forecast").innerHTML = f.top
-    ? `<p>Forecast: <strong>${LABELS[f.top.label]}</strong> ` +
-      `${f.top.range_pct} (80% credible interval, ${f.top.count} of ` +
-      `${f.known_rounds} known, confidence ${f.confidence_tier}).</p>`
-    : f.split ? "<p>Forecast: outcomes are split; no confident advice.</p>" : "<p>Forecast: not enough known rounds.</p>";
-  document.getElementById("punish-cue").textContent = profile.punish_cue;
+    ? `<p class="call"><strong>${LABELS[f.top.label]}</strong> ` +
+      `<span>${f.top.count} of ${f.known_rounds} known rounds.</span></p> ` +
+      `<p class="range">Likely range ${f.top.range_pct.replace("-", " to ")} (80% interval). ` +
+      `${profile.unknown} of ${total} unknown.</p>`
+    : `<p class="call"><strong>${f.split ? "Split" : "Too few"}</strong> ` +
+      `<span>No single habit in ${f.known_rounds} known rounds</span></p>`;
+  const [cueLead, ...cueProof] = profile.punish_cue.split(/(?<=\.)\s+/);
+  document.getElementById("punish-cue").innerHTML =
+    `<strong class="cue-lead">${cueLead}</strong><span class="cue-proof">${cueProof.join(" ")}</span>`;
+  document.getElementById("cue-for").textContent = title;
   const heights = {};
   for (const a of [...(profile.aim_arrows || []),
                    ...(profile.cast_markers || [])]) {

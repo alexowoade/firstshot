@@ -100,3 +100,53 @@ button:hover{filter:brightness(1.12)}
 details.note{font-size:.9rem;margin:8px 0}details.note summary{cursor:pointer;color:#dbe7f3}
 .brief-cue{border-left:4px solid #ff4655;padding-left:12px;font-size:1.05rem}
 #anchor-chips{display:flex;flex-wrap:wrap;gap:6px}
+
+@media screen{
+:root{--bg:#070d1c;--panel:#0d1730;--line:#22325a;--ink:#f2f5fb;--muted:#9fb0d0}
+body{max-width:none;margin:0;padding:0 32px 32px;background:var(--bg);display:grid;column-gap:28px;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"brand sub controls" "cue cue cue" "main main main" "honest honest strip" "footer footer footer"}
+header{display:contents}
+header h1{grid-area:brand;align-self:center;font-size:24px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:none;color:#fff;border-left:6px solid var(--accent);padding-left:12px;white-space:nowrap}
+.sub{grid-area:sub;align-self:center;margin:0;font-size:14px;line-height:1.35;max-width:430px;color:#c9d5ee}
+.honest{grid-area:honest;font-size:14px}.evidence-strip{grid-area:strip;align-self:center;background:none;border:0;padding:0;font-size:14px;color:var(--muted)}
+.controls{grid-area:controls;margin:0;padding:14px 0;max-width:none;gap:10px}
+label{font-size:12px;gap:4px}select,button{border-radius:4px;padding:9px 12px;font-size:14px}select{background:var(--panel);border-color:var(--line);max-width:232px}#player{max-width:272px}
+#toggle-tilt,#play,#reset-clock{border-color:#4a5f92}
+main{grid-area:main;max-width:none;width:100%;margin:0;padding:0}
+footer{grid-area:footer;max-width:none;margin:0;padding:12px 0;font-size:13px}
+.map-panel,.verdict{background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:none;padding:16px 20px}
+.verdict{position:static}h2{font-size:17px;margin:0}
+.call{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 0}.call strong{font-size:46px;line-height:1.05;font-weight:800;letter-spacing:-.02em}.call span{font-size:20px;font-weight:600}
+.range{margin:6px 0 16px;color:#c9d5ee;font-size:16px}
+.bar-row{grid-template-columns:104px 1fr 132px;margin:11px 0;font-size:16px}.bar-track{background:#070d1c;border-radius:3px;height:20px}.bar-fill{border-radius:0 3px 3px 0}
+#outcome-bars .bar-row:last-child{border-top:1px dashed #4a5f92;padding-top:12px;margin-top:14px}
+.bar-fill.unknown{background:repeating-linear-gradient(135deg,#7d8fb5 0 5px,#3b4a70 5px 10px)}
+.chip{border-radius:4px;background:#14224a}.chip.active{background:var(--teal)}
+#haven-canvas{border-radius:4px;box-shadow:none}.tag{border-radius:4px}
+}
+
+@media screen{
+.cue-hero{grid-area:cue;display:grid;grid-template-columns:268px 1fr;background:#101d3f;border:1px solid var(--line);border-left:0;margin-bottom:16px;min-height:118px}
+.cue-tab{margin:0;padding:18px 44px 18px 20px;background:var(--accent);color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.cue-tab span{font-size:15px;font-weight:700}.cue-tab b{font-size:21px;line-height:1.15}
+.cue{background:none;border:0;margin:0;padding:14px 24px 14px 10px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.cue-lead{font-size:27px;line-height:1.22;font-weight:750;letter-spacing:-.01em;text-wrap:balance}.cue-proof{font-size:16px;color:#7fe9da;font-weight:600}
+main{grid-template-columns:minmax(0,1.25fr) minmax(420px,1fr);gap:16px;align-items:stretch}
+.map-panel{display:grid;grid-template-columns:max(440px,calc(100vh - 385px)) minmax(0,1fr);column-gap:20px;align-content:start}
+.map-panel>*{grid-column:1/-1}.map-panel>.map-stage{grid-column:1}.map-panel>.legend{grid-column:2;grid-row:3;flex-direction:column;align-self:center;gap:11px;margin:0;font-size:14px;color:#c9d5ee}
+#haven-canvas{width:100%}
+.replay-bar{background:#070d1c;border-color:var(--line);border-radius:4px;margin:10px 0 6px;padding:8px 10px}
+}
+@media screen and (max-width:1380px){
+body{grid-template-areas:"brand . controls" "sub sub sub" "cue cue cue" "main main main" "honest honest strip" "footer footer footer"}
+.sub{max-width:none;margin:0 0 10px}
+}
+@media screen and (max-width:1180px){
+body{padding:0 16px 24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "sub" "controls" "cue" "main" "honest" "strip" "footer"}
+header h1{margin-top:16px}.sub{max-width:none;margin-top:8px}.evidence-strip{margin:0}
+main,.cue-hero{grid-template-columns:minmax(0,1fr)}.cue-tab{clip-path:none;padding:12px 16px}.cue{padding:14px 16px}.cue-lead{font-size:22px}
+.map-panel{grid-template-columns:minmax(0,1fr)}.map-panel>.legend{grid-column:1;grid-row:auto;flex-direction:row}
+.bar-row{grid-template-columns:88px minmax(0,1fr) 124px;font-size:15px}
+}
+@media print{.cue-hero{display:none}}
