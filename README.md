@@ -5,11 +5,15 @@ Sky's The Limit Hackathon 2026, by Alex Owoade (solo).
 
 ## See it
 
-<!-- TODO before submission: replace each line below, then delete this note. -->
-- Screenshot, flat map: _to add at `docs/screenshots/flat.png`_
-- Screenshot, printed brief: _to add at `docs/screenshots/brief.png`_
-- Live demo: _link to add_
-- Video: _link to add; check the length limit in the official rules_
+**Live demo: <https://alexowoade.github.io/firstshot/>**
+
+![First Shot showing how to punish StarBound on Haven: the cue, the contact map, and Reposition in 12 of 17 known rounds with 1 unknown](docs/screenshots/flat.png)
+
+The one-page brief a coach prints:
+
+<img src="docs/screenshots/brief.png" width="480" alt="Printed anti-Operator brief for StarBound with the punish cue, outcome counts, map and honest limits">
+
+<!-- TODO before submission: add the video link here. Check the length limit in the official rules. -->
 
 Run it locally, no install needed:
 
