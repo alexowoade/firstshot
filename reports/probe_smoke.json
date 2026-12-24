@@ -1,0 +1,276 @@
+{
+  "generated_at_utc": "2026-12-24T06:16:07.726375+00:00",
+  "licence_file": "LICENSE.md",
+  "series_in_csv": 857,
+  "circuit_counts": {
+    "VCT": 130,
+    "Game Changers": 727
+  },
+  "series_requested": 2,
+  "series_scanned": 2,
+  "series_missing_files": 0,
+  "rolled_back_games_dropped": 0,
+  "supplement": {
+    "rows": 4550,
+    "matched": 4168,
+    "in_grid_false": 382,
+    "quality": {
+      "ok": 4539,
+      "gap_exceeded": 11
+    },
+    "frame_interval_ms": {
+      "n": 4550,
+      "median_approx": 250,
+      "buckets": [
+        100,
+        150,
+        250,
+        350,
+        500,
+        750,
+        900,
+        1100,
+        1500
+      ],
+      "counts": [
+        14,
+        53,
+        4470,
+        0,
+        0,
+        2,
+        3,
+        0,
+        0,
+        8
+      ]
+    }
+  },
+  "snapshot_dt_seconds": {
+    "VCT Americas 2025": {
+      "n": 4416,
+      "median_approx": 0.75,
+      "buckets": [
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        10.0,
+        15.0
+      ],
+      "counts": [
+        1078,
+        393,
+        232,
+        405,
+        290,
+        215,
+        439,
+        257,
+        319,
+        386,
+        332,
+        70,
+        0
+      ]
+    },
+    "Game Changers": {
+      "n": 4288,
+      "median_approx": 0.75,
+      "buckets": [
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        10.0,
+        15.0
+      ],
+      "counts": [
+        1076,
+        402,
+        257,
+        373,
+        283,
+        240,
+        414,
+        250,
+        320,
+        331,
+        286,
+        56,
+        0
+      ]
+    }
+  },
+  "observability": {
+    "contacts": 11,
+    "pos_at_t0": 11,
+    "post_pos_4s": 11,
+    "post_pos_10s": 11,
+    "verifiable_10s": 11
+  },
+  "median_samples_10s": 6,
+  "ranked_maps": [
+    {
+      "map": "ascent",
+      "games": 1,
+      "rounds": 21,
+      "holder_rounds": 9,
+      "contacts": 5,
+      "contacts_vct": 0,
+      "contacts_gc": 5,
+      "kinds": {
+        "damage": 5
+      },
+      "lethal": 5,
+      "classes": {
+        "moved_short": 1,
+        "moved_far": 3,
+        "stayed": 1
+      },
+      "players_ge_8": 0,
+      "top_players": [
+        [
+          "ennui (HIMMERS)",
+          4
+        ],
+        [
+          "marceline (Cloud9 GC)",
+          1
+        ]
+      ],
+      "plants": 11,
+      "plants_uv_ok": 11,
+      "median_plant_site_dist_m": 10.9,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 3.2,
+      "avg_casts_after_4s": 1.4
+    },
+    {
+      "map": "haven",
+      "games": 1,
+      "rounds": 23,
+      "holder_rounds": 10,
+      "contacts": 3,
+      "contacts_vct": 3,
+      "contacts_gc": 0,
+      "kinds": {
+        "damage": 3
+      },
+      "lethal": 2,
+      "classes": {
+        "stayed": 1,
+        "moved_far": 1,
+        "moved_short": 1
+      },
+      "players_ge_8": 0,
+      "top_players": [
+        [
+          "OXY (Cloud9)",
+          2
+        ],
+        [
+          "brawk (NRG)",
+          1
+        ]
+      ],
+      "plants": 12,
+      "plants_uv_ok": 12,
+      "median_plant_site_dist_m": 1.7,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.33,
+      "avg_casts_after_4s": 1.67
+    },
+    {
+      "map": "abyss",
+      "games": 1,
+      "rounds": 21,
+      "holder_rounds": 9,
+      "contacts": 2,
+      "contacts_vct": 0,
+      "contacts_gc": 2,
+      "kinds": {
+        "damage": 2
+      },
+      "lethal": 2,
+      "classes": {
+        "moved_short": 1,
+        "moved_far": 1
+      },
+      "players_ge_8": 0,
+      "top_players": [
+        [
+          "colby (HIMMERS)",
+          2
+        ]
+      ],
+      "plants": 15,
+      "plants_uv_ok": 15,
+      "median_plant_site_dist_m": 9.0,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 3.5,
+      "avg_casts_after_4s": 2.5
+    },
+    {
+      "map": "corrode",
+      "games": 1,
+      "rounds": 15,
+      "holder_rounds": 1,
+      "contacts": 1,
+      "contacts_vct": 1,
+      "contacts_gc": 0,
+      "kinds": {
+        "damage": 1
+      },
+      "lethal": 1,
+      "classes": {
+        "death": 1
+      },
+      "players_ge_8": 0,
+      "top_players": [
+        [
+          "s0m (NRG)",
+          1
+        ]
+      ],
+      "plants": 10,
+      "plants_uv_ok": 10,
+      "median_plant_site_dist_m": 8.7,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.0,
+      "avg_casts_after_4s": 0.0
+    },
+    {
+      "map": "lotus",
+      "games": 2,
+      "rounds": 43,
+      "holder_rounds": 0,
+      "contacts": 0,
+      "contacts_vct": 0,
+      "contacts_gc": 0,
+      "kinds": {},
+      "lethal": 0,
+      "classes": {},
+      "players_ge_8": 0,
+      "top_players": [],
+      "plants": 37,
+      "plants_uv_ok": 37,
+      "median_plant_site_dist_m": 7.9,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": null,
+      "avg_casts_after_4s": null
+    }
+  ]
+}

@@ -1,0 +1,773 @@
+{
+  "generated_at_utc": "2026-12-24T06:07:17.627217+00:00",
+  "licence_file": "LICENSE.md",
+  "series_in_csv": 857,
+  "circuit_counts": {
+    "VCT": 130,
+    "Game Changers": 727
+  },
+  "series_requested": 80,
+  "series_scanned": 80,
+  "series_missing_files": 0,
+  "rolled_back_games_dropped": 20,
+  "supplement": {
+    "rows": 146910,
+    "matched": 134781,
+    "in_grid_false": 11170,
+    "quality": {
+      "ok": 142079,
+      "gap_exceeded": 4801,
+      "missing_after": 30
+    },
+    "frame_interval_ms": {
+      "n": 146880,
+      "median_approx": 250,
+      "buckets": [
+        100,
+        150,
+        250,
+        350,
+        500,
+        750,
+        900,
+        1100,
+        1500
+      ],
+      "counts": [
+        370,
+        579,
+        88313,
+        6,
+        11,
+        16,
+        28,
+        52711,
+        44,
+        4802
+      ]
+    }
+  },
+  "snapshot_dt_seconds": {
+    "VCT Americas 2025": {
+      "n": 110773,
+      "median_approx": 0.75,
+      "buckets": [
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        10.0,
+        15.0
+      ],
+      "counts": [
+        23329,
+        10721,
+        6659,
+        10123,
+        8062,
+        6373,
+        11345,
+        6798,
+        8245,
+        9085,
+        8232,
+        1801,
+        0
+      ]
+    },
+    "VCT": {
+      "n": 30435,
+      "median_approx": 0.75,
+      "buckets": [
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        10.0,
+        15.0
+      ],
+      "counts": [
+        7016,
+        2885,
+        1726,
+        2670,
+        2022,
+        1715,
+        2985,
+        1914,
+        2289,
+        2496,
+        2277,
+        440,
+        0
+      ]
+    },
+    "Game Changers": {
+      "n": 122464,
+      "median_approx": 0.75,
+      "buckets": [
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        5.0,
+        10.0,
+        15.0
+      ],
+      "counts": [
+        26884,
+        12064,
+        7276,
+        10937,
+        8672,
+        6795,
+        12113,
+        7651,
+        9428,
+        9984,
+        8796,
+        1864,
+        0
+      ]
+    }
+  },
+  "observability": {
+    "contacts": 640,
+    "pos_at_t0": 640,
+    "post_pos_4s": 550,
+    "post_pos_10s": 627,
+    "verifiable_10s": 627,
+    "immediate_round_end": 25
+  },
+  "median_samples_10s": 6.0,
+  "ranked_maps": [
+    {
+      "map": "haven",
+      "games": 34,
+      "rounds": 684,
+      "holder_rounds": 214,
+      "contacts": 124,
+      "contacts_vct": 27,
+      "contacts_gc": 97,
+      "kinds": {
+        "damage": 124
+      },
+      "classes": {
+        "moved_far": 40,
+        "stayed": 10,
+        "death": 15,
+        "moved_short": 53,
+        "unknown": 6
+      },
+      "players_ge_8": 2,
+      "top_players": [
+        [
+          "StarBound (Wadadaa)",
+          12
+        ],
+        [
+          "JAWGEMO (G2 Esports)",
+          8
+        ],
+        [
+          "suzu2 (FENNEL HOTELAVA)",
+          7
+        ],
+        [
+          "Crona (Angels of Delusion)",
+          7
+        ],
+        [
+          "bunnybee (Ghost Gaming)",
+          6
+        ],
+        [
+          "Smurfette (GIANTX (2))",
+          5
+        ]
+      ],
+      "plants": 482,
+      "plants_uv_ok": 482,
+      "median_plant_site_dist_m": 2.9,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.6,
+      "avg_casts_after_4s": 1.34
+    },
+    {
+      "map": "icebox",
+      "games": 17,
+      "rounds": 367,
+      "holder_rounds": 116,
+      "contacts": 67,
+      "contacts_vct": 57,
+      "contacts_gc": 10,
+      "kinds": {
+        "damage": 67
+      },
+      "classes": {
+        "moved_far": 24,
+        "moved_short": 27,
+        "death": 9,
+        "stayed": 4,
+        "unknown": 3
+      },
+      "players_ge_8": 2,
+      "top_players": [
+        [
+          "aspas (MIBR (1))",
+          15
+        ],
+        [
+          "yay (Evil Geniuses)",
+          11
+        ],
+        [
+          "Kaajak (Fnatic)",
+          7
+        ],
+        [
+          "keznitdeuS (KR\u00dc Esports)",
+          6
+        ],
+        [
+          "something (Paper Rex)",
+          4
+        ],
+        [
+          "Cryo (100 Thieves)",
+          3
+        ]
+      ],
+      "plants": 254,
+      "plants_uv_ok": 254,
+      "median_plant_site_dist_m": 10.3,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.4,
+      "avg_casts_after_4s": 1.31
+    },
+    {
+      "map": "abyss",
+      "games": 7,
+      "rounds": 148,
+      "holder_rounds": 67,
+      "contacts": 33,
+      "contacts_vct": 12,
+      "contacts_gc": 21,
+      "kinds": {
+        "damage": 33
+      },
+      "classes": {
+        "moved_far": 19,
+        "moved_short": 10,
+        "stayed": 3,
+        "death": 1
+      },
+      "players_ge_8": 2,
+      "top_players": [
+        [
+          "colby (Blue Otter GC)",
+          11
+        ],
+        [
+          "aspas (MIBR (1))",
+          9
+        ],
+        [
+          "bstrdd (MIBR (2))",
+          3
+        ],
+        [
+          "OXY (Cloud9)",
+          2
+        ],
+        [
+          "mitch (Cloud9)",
+          1
+        ],
+        [
+          "sayuri (MIBR (2))",
+          1
+        ]
+      ],
+      "plants": 118,
+      "plants_uv_ok": 118,
+      "median_plant_site_dist_m": 8.0,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.73,
+      "avg_casts_after_4s": 1.39
+    },
+    {
+      "map": "ascent",
+      "games": 20,
+      "rounds": 379,
+      "holder_rounds": 145,
+      "contacts": 85,
+      "contacts_vct": 36,
+      "contacts_gc": 49,
+      "kinds": {
+        "damage": 85
+      },
+      "classes": {
+        "moved_short": 36,
+        "moved_far": 26,
+        "death": 17,
+        "stayed": 5,
+        "unknown": 1
+      },
+      "players_ge_8": 1,
+      "top_players": [
+        [
+          "BABYBAY (G2 Esports)",
+          10
+        ],
+        [
+          "something (Paper Rex)",
+          5
+        ],
+        [
+          "silentzz (2GAME eSports)",
+          5
+        ],
+        [
+          "Heat (FURIA)",
+          5
+        ],
+        [
+          "Joliinaa (SK Nebula)",
+          5
+        ],
+        [
+          "Dia (Meteor)",
+          5
+        ]
+      ],
+      "plants": 240,
+      "plants_uv_ok": 240,
+      "median_plant_site_dist_m": 10.5,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.99,
+      "avg_casts_after_4s": 2.0
+    },
+    {
+      "map": "pearl",
+      "games": 20,
+      "rounds": 416,
+      "holder_rounds": 152,
+      "contacts": 82,
+      "contacts_vct": 51,
+      "contacts_gc": 31,
+      "kinds": {
+        "damage": 82
+      },
+      "classes": {
+        "moved_short": 35,
+        "stayed": 1,
+        "moved_far": 29,
+        "death": 13,
+        "unknown": 4
+      },
+      "players_ge_8": 1,
+      "top_players": [
+        [
+          "OXY (Cloud9)",
+          10
+        ],
+        [
+          "DGZ (LOUD (1))",
+          7
+        ],
+        [
+          "aspas (MIBR (1))",
+          7
+        ],
+        [
+          "StarBound (Wadadaa)",
+          7
+        ],
+        [
+          "Smurfette (GIANTX (2))",
+          5
+        ],
+        [
+          "icy (Evil Geniuses)",
+          4
+        ]
+      ],
+      "plants": 306,
+      "plants_uv_ok": 306,
+      "median_plant_site_dist_m": 14.7,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 2.1,
+      "avg_casts_after_4s": 2.17
+    },
+    {
+      "map": "lotus",
+      "games": 29,
+      "rounds": 658,
+      "holder_rounds": 139,
+      "contacts": 78,
+      "contacts_vct": 34,
+      "contacts_gc": 44,
+      "kinds": {
+        "damage": 78
+      },
+      "classes": {
+        "moved_far": 30,
+        "moved_short": 33,
+        "death": 13,
+        "stayed": 1,
+        "unknown": 1
+      },
+      "players_ge_8": 1,
+      "top_players": [
+        [
+          "Joliinaa (SK Nebula)",
+          12
+        ],
+        [
+          "Ayumiii (HYPA HYPA Esports)",
+          7
+        ],
+        [
+          "JAWGEMO (G2 Esports)",
+          5
+        ],
+        [
+          "whzy (Bilibili Gaming)",
+          5
+        ],
+        [
+          "Anva (GIANTX (2))",
+          5
+        ],
+        [
+          "Tok1o (VISA KR\u00dc Blaze)",
+          4
+        ]
+      ],
+      "plants": 491,
+      "plants_uv_ok": 491,
+      "median_plant_site_dist_m": 6.7,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.63,
+      "avg_casts_after_4s": 1.6
+    },
+    {
+      "map": "split",
+      "games": 19,
+      "rounds": 382,
+      "holder_rounds": 118,
+      "contacts": 57,
+      "contacts_vct": 24,
+      "contacts_gc": 33,
+      "kinds": {
+        "damage": 57
+      },
+      "classes": {
+        "moved_far": 23,
+        "stayed": 5,
+        "moved_short": 20,
+        "death": 9
+      },
+      "players_ge_8": 1,
+      "top_players": [
+        [
+          "aspas (MIBR (1))",
+          10
+        ],
+        [
+          "StarBound (Wadadaa)",
+          6
+        ],
+        [
+          "DGZ (LOUD (1))",
+          5
+        ],
+        [
+          "gabe1 (Vila das Flores V2)",
+          5
+        ],
+        [
+          "jelly (Team Liquid Visa)",
+          5
+        ],
+        [
+          "yay (Evil Geniuses)",
+          4
+        ]
+      ],
+      "plants": 260,
+      "plants_uv_ok": 260,
+      "median_plant_site_dist_m": 8.4,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 2.11,
+      "avg_casts_after_4s": 1.44
+    },
+    {
+      "map": "corrode",
+      "games": 10,
+      "rounds": 231,
+      "holder_rounds": 92,
+      "contacts": 45,
+      "contacts_vct": 27,
+      "contacts_gc": 18,
+      "kinds": {
+        "damage": 45
+      },
+      "classes": {
+        "moved_short": 22,
+        "moved_far": 13,
+        "stayed": 6,
+        "death": 3,
+        "unknown": 1
+      },
+      "players_ge_8": 1,
+      "top_players": [
+        [
+          "yay (Evil Geniuses)",
+          8
+        ],
+        [
+          "aspas (MIBR (1))",
+          6
+        ],
+        [
+          "StarBound (Wadadaa)",
+          5
+        ],
+        [
+          "BABYBAY (G2 Esports)",
+          4
+        ],
+        [
+          "mada (NRG)",
+          3
+        ],
+        [
+          "enerii (Team Falcons Vega)",
+          3
+        ]
+      ],
+      "plants": 158,
+      "plants_uv_ok": 158,
+      "median_plant_site_dist_m": 9.9,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.82,
+      "avg_casts_after_4s": 1.87
+    },
+    {
+      "map": "bind",
+      "games": 7,
+      "rounds": 149,
+      "holder_rounds": 39,
+      "contacts": 23,
+      "contacts_vct": 15,
+      "contacts_gc": 8,
+      "kinds": {
+        "damage": 23
+      },
+      "classes": {
+        "moved_short": 9,
+        "moved_far": 9,
+        "stayed": 2,
+        "death": 3
+      },
+      "players_ge_8": 0,
+      "top_players": [
+        [
+          "marceline (Frog Womp)",
+          6
+        ],
+        [
+          "aspas (MIBR (1))",
+          5
+        ],
+        [
+          "Cryo (100 Thieves)",
+          3
+        ],
+        [
+          "JAWGEMO (G2 Esports)",
+          2
+        ],
+        [
+          "artzin (MIBR (1))",
+          1
+        ],
+        [
+          "Shyy (KR\u00dc Esports)",
+          1
+        ]
+      ],
+      "plants": 102,
+      "plants_uv_ok": 102,
+      "median_plant_site_dist_m": 8.7,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 2.13,
+      "avg_casts_after_4s": 1.57
+    },
+    {
+      "map": "sunset",
+      "games": 14,
+      "rounds": 297,
+      "holder_rounds": 46,
+      "contacts": 20,
+      "contacts_vct": 10,
+      "contacts_gc": 10,
+      "kinds": {
+        "damage": 20
+      },
+      "classes": {
+        "moved_far": 7,
+        "death": 3,
+        "moved_short": 9,
+        "unknown": 1
+      },
+      "players_ge_8": 0,
+      "top_players": [
+        [
+          "Leen1 (Twisted Minds Orchid)",
+          4
+        ],
+        [
+          "d4v41 (Paper Rex)",
+          3
+        ],
+        [
+          "whzy (Bilibili Gaming)",
+          2
+        ],
+        [
+          "spikeziN (2GAME eSports)",
+          2
+        ],
+        [
+          "tex (Leviat\u00e1n Esports)",
+          2
+        ],
+        [
+          "Tastyy (Akave Esports)",
+          2
+        ]
+      ],
+      "plants": 207,
+      "plants_uv_ok": 207,
+      "median_plant_site_dist_m": 17.7,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.5,
+      "avg_casts_after_4s": 1.8
+    },
+    {
+      "map": "fracture",
+      "games": 9,
+      "rounds": 202,
+      "holder_rounds": 26,
+      "contacts": 17,
+      "contacts_vct": 3,
+      "contacts_gc": 14,
+      "kinds": {
+        "damage": 17
+      },
+      "classes": {
+        "moved_short": 10,
+        "stayed": 1,
+        "death": 3,
+        "moved_far": 2,
+        "unknown": 1
+      },
+      "players_ge_8": 0,
+      "top_players": [
+        [
+          "berryx (Gentle Mates (2))",
+          4
+        ],
+        [
+          "icy (Evil Geniuses)",
+          3
+        ],
+        [
+          "Hinata1 (Looking For Laburo GC)",
+          3
+        ],
+        [
+          "Akita (G2 Gozen)",
+          3
+        ],
+        [
+          "dods (VISA KR\u00dc Blaze)",
+          2
+        ],
+        [
+          "Jduh (GIANTX (2))",
+          1
+        ]
+      ],
+      "plants": 147,
+      "plants_uv_ok": 147,
+      "median_plant_site_dist_m": 7.3,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.88,
+      "avg_casts_after_4s": 1.59
+    },
+    {
+      "map": "breeze",
+      "games": 2,
+      "rounds": 44,
+      "holder_rounds": 20,
+      "contacts": 9,
+      "contacts_vct": 0,
+      "contacts_gc": 9,
+      "kinds": {
+        "damage": 9
+      },
+      "classes": {
+        "moved_far": 3,
+        "stayed": 2,
+        "death": 2,
+        "moved_short": 2
+      },
+      "players_ge_8": 0,
+      "top_players": [
+        [
+          "ProMetheus (DRX Academy GC)",
+          4
+        ],
+        [
+          "berryx (Gentle Mates (2))",
+          2
+        ],
+        [
+          "Akita (G2 Gozen)",
+          2
+        ],
+        [
+          "xoery (SUZ)",
+          1
+        ]
+      ],
+      "plants": 31,
+      "plants_uv_ok": 31,
+      "median_plant_site_dist_m": 4.9,
+      "freeze_in_bounds_pct": 100.0,
+      "avg_casts_before_4s": 1.33,
+      "avg_casts_after_4s": 1.67
+    }
+  ]
+}

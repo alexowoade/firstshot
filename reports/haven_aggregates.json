@@ -1,0 +1,770 @@
+{
+  "corpus_haven_series": {
+    "VCT": 47,
+    "Game Changers": 349
+  },
+  "series_selected": 131,
+  "series_scanned": 131,
+  "series_missing_files": 0,
+  "haven_games": 131,
+  "rounds": 2678,
+  "holder_rounds": 795,
+  "contacts": 412,
+  "contacts_by_circuit": {
+    "Game Changers": 300,
+    "VCT": 112
+  },
+  "lethal_by_circuit": {
+    "Game Changers": 287,
+    "VCT": 104
+  },
+  "classes": {
+    "moved_short": 153,
+    "moved_far": 126,
+    "death": 62,
+    "unknown": 41,
+    "stayed": 30
+  },
+  "classes_by_lethal": {
+    "lethal": {
+      "moved_short": 148,
+      "moved_far": 117,
+      "death": 57,
+      "unknown": 41,
+      "stayed": 28
+    },
+    "non_lethal": {
+      "moved_far": 9,
+      "death": 5,
+      "moved_short": 5,
+      "stayed": 2
+    }
+  },
+  "side": {
+    "defender": 355,
+    "attacker": 57
+  },
+  "agent": {
+    "jett": 120,
+    "neon": 100,
+    "yoru": 59,
+    "chamber": 54,
+    "omen": 28,
+    "sova": 16,
+    "waylay": 15,
+    "viper": 5,
+    "cypher": 4,
+    "vyse": 3,
+    "killjoy": 3,
+    "breach": 1,
+    "iso": 1,
+    "skye": 1,
+    "fade": 1,
+    "phoenix": 1
+  },
+  "economy_band": {
+    "loadout>6500": 258,
+    "loadout4700-6500": 154
+  },
+  "armor": {
+    "heavy": 281,
+    "light": 105,
+    "0": 26
+  },
+  "players": {
+    "StarBound (Wadadaa)": 18,
+    "DGZ (LOUD (1))": 16,
+    "JAWGEMO (G2 Esports)": 15,
+    "Ayumiii (HYPA HYPA Esports)": 13,
+    "dods (VISA KR\u00dc Blaze)": 13,
+    "t3xture (Gen.G)": 11,
+    "keznitdeuS (KR\u00dc Esports)": 10,
+    "Quest (Ninetails)": 10,
+    "waved (Leviatan)": 8,
+    "Atisca (Fusion)": 8,
+    "OXY (Cloud9)": 7,
+    "Bob (SwimTrek Blue)": 7,
+    "Elab0rate (Mak N Cheese)": 7,
+    "marceline (Cloud9 GC)": 7,
+    "Leen1 (Twisted Minds Orchid)": 7,
+    "mada (NRG)": 6,
+    "Tok1o (University War)": 6,
+    "Saikiwi (University War)": 6,
+    "aspas (MIBR (1))": 6,
+    "lov3r (Blue Otter GC)": 6,
+    "iovanA (Forged To Shine)": 6,
+    "xalleby (Stray Cats (2))": 6,
+    "nonee (2Game)": 5,
+    "yuna (Leviatan)": 5,
+    "srN (G\u00eanias do Bem)": 5,
+    "Marti (Gentle Mates (2))": 5,
+    "battison (SEN Otters)": 5,
+    "ikyoo (ZennIT Orange)": 5,
+    "Miyori (Bar\u00e7a eSports)": 5,
+    "berryx (Gentle Mates (2))": 5,
+    "miNt (Gen.G GC)": 5,
+    "akamee (Caramelin)": 4,
+    "icy (Evil Geniuses)": 4,
+    "ennui (Teevee)": 4,
+    "Sato (Leviat\u00e1n Esports)": 4,
+    "melya (FlyQuest Red)": 4,
+    "Bizerra (Team Liquid Visa)": 4,
+    "Joliinaa (SK Nebula)": 4,
+    "edith (FlyQuest Red)": 4,
+    "CHURRITOS (Fusion)": 4,
+    "vii (G\u00eanias do Bem)": 3,
+    "leaf (G2 Esports)": 3,
+    "whzy (Bilibili Gaming)": 3,
+    "Lendary (Team Brave Soldiers (2))": 3,
+    "mandy (Stellae Gaming (2))": 3,
+    "PuriTy (ALTERNATE aTTaX Ruby)": 3,
+    "alkyia (Karmine Corp GC)": 3,
+    "gaia (ALTERNATE aTTaX Ruby)": 3,
+    "Ayanami (Sasanqua)": 3,
+    "yunie (Cloud9 GC)": 3,
+    "silentzz (2GAME eSports)": 2,
+    "zekken (Sentinels)": 2,
+    "reshi (Las Cabras GC)": 2,
+    "kon (ascend)": 2,
+    "askia (2GAME eSports)": 2,
+    "supamen (Evil Geniuses)": 2,
+    "Fire (1UP Esports)": 2,
+    "Iceey (:3)": 2,
+    "s0m (NRG)": 2,
+    "dodonut (Shopify Rebellion Gold)": 2,
+    "Rarga (Xi Lai Gaming)": 2,
+    "Naxa (Zen Esports (2))": 2,
+    "Lied (Akave Esports)": 2,
+    "freya (Leviatan)": 2,
+    "biazik (VISA KR\u00dc Blaze)": 2,
+    "poly (HYPA HYPA Esports)": 2,
+    "tokameite (Gentle Mates (2))": 2,
+    "Jazzyk1ns (FlyQuest Red)": 2,
+    "ReZet (Meikai Dolls)": 2,
+    "SaintClaws (Puppy Thieves)": 2,
+    "Sucette (ZennIT Orange)": 2,
+    "theia (FlyQuest Red)": 2,
+    "amy (G2 Gozen)": 2,
+    "rotting (Auraboros)": 2,
+    "adora (GIANTX (2))": 2,
+    "jid (Los Chudeles)": 2,
+    "pANcada (LOUD (1))": 1,
+    "havoc (FURIA)": 1,
+    "khalil (FURIA)": 1,
+    "mwzera (FURIA)": 1,
+    "Ethan (NRG)": 1,
+    "Melser (KR\u00dc Esports)": 1,
+    "Miku2 (Prasso Clan)": 1,
+    "nicky1 (Leviatan)": 1,
+    "mary (Team Falcons Vega)": 1,
+    "grahams (ascend)": 1,
+    "natas (1UP Esports)": 1,
+    "lule (Ainda estamos aqui)": 1,
+    "Ballooncat (Fisher Fumblers)": 1,
+    "colby (Hakikimori GC )": 1,
+    "xenom (MIBR (1))": 1,
+    "happywei (Xi Lai Gaming)": 1,
+    "Jemkin (Rex Regum Qeon)": 1,
+    "Natasha05 (Team Brave Soldiers (2))": 1,
+    "bstrdd (MIBR (2))": 1,
+    "Miku (Fusion X)": 1,
+    "Palla (FURIA)": 1,
+    "Tconda (Zen Esports (2))": 1,
+    "Derrek (Evil Geniuses)": 1,
+    "yay (Evil Geniuses)": 1,
+    "kiNgg (Leviat\u00e1n Esports)": 1,
+    "meL (Shopify Rebellion Gold)": 1,
+    "mitch (Cloud9)": 1,
+    "brawk (NRG)": 1,
+    "Theozy (N\u00e3o estamos aqui)": 1,
+    "Alluka (HYPA HYPA Esports)": 1,
+    "eva (GIANTX (2))": 1,
+    "Smurfette (GIANTX (2))": 1,
+    "vanitas (Ghost Gaming)": 1,
+    "LauGuz (MYVRA)": 1,
+    "BUFFALA (Fusion)": 1,
+    "GuterWoman (Fusion)": 1,
+    "Hinata1 (Looking For Laburo GC)": 1,
+    "matriix (ZennIT Orange)": 1,
+    "scaryshark (Puppy Thieves)": 1,
+    "Lyda (Bar\u00e7a eSports)": 1,
+    "Tastyy (Akave Esports)": 1,
+    "gabe (the luizas)": 1,
+    "Shuba Pato (Fusion)": 1,
+    "Rynoa (Daruma Synergy)": 1,
+    "melissa (Made In Brazil)": 1,
+    "nakano (Sasanqua)": 1,
+    "MyoH4nN (EOTO)": 1,
+    "332 (Gen.G GC)": 1,
+    "DaNa (Gen.G GC)": 1,
+    "zoriental (SwimTrek Blue)": 1
+  },
+  "players_vct": {
+    "DGZ (LOUD (1))": 16,
+    "JAWGEMO (G2 Esports)": 15,
+    "t3xture (Gen.G)": 11,
+    "keznitdeuS (KR\u00dc Esports)": 10,
+    "OXY (Cloud9)": 7,
+    "mada (NRG)": 6,
+    "aspas (MIBR (1))": 6,
+    "icy (Evil Geniuses)": 4,
+    "Sato (Leviat\u00e1n Esports)": 4,
+    "leaf (G2 Esports)": 3,
+    "whzy (Bilibili Gaming)": 3,
+    "silentzz (2GAME eSports)": 2,
+    "zekken (Sentinels)": 2,
+    "askia (2GAME eSports)": 2,
+    "supamen (Evil Geniuses)": 2,
+    "s0m (NRG)": 2,
+    "Rarga (Xi Lai Gaming)": 2,
+    "pANcada (LOUD (1))": 1,
+    "havoc (FURIA)": 1,
+    "khalil (FURIA)": 1,
+    "mwzera (FURIA)": 1,
+    "Ethan (NRG)": 1,
+    "Melser (KR\u00dc Esports)": 1,
+    "xenom (MIBR (1))": 1,
+    "happywei (Xi Lai Gaming)": 1,
+    "Jemkin (Rex Regum Qeon)": 1,
+    "Palla (FURIA)": 1,
+    "Derrek (Evil Geniuses)": 1,
+    "yay (Evil Geniuses)": 1,
+    "kiNgg (Leviat\u00e1n Esports)": 1,
+    "mitch (Cloud9)": 1,
+    "brawk (NRG)": 1
+  },
+  "players_gc": {
+    "StarBound (Wadadaa)": 18,
+    "Ayumiii (HYPA HYPA Esports)": 13,
+    "dods (VISA KR\u00dc Blaze)": 13,
+    "Quest (Ninetails)": 10,
+    "waved (Leviatan)": 8,
+    "Atisca (Fusion)": 8,
+    "Bob (SwimTrek Blue)": 7,
+    "Elab0rate (Mak N Cheese)": 7,
+    "marceline (Cloud9 GC)": 7,
+    "Leen1 (Twisted Minds Orchid)": 7,
+    "Tok1o (University War)": 6,
+    "Saikiwi (University War)": 6,
+    "lov3r (Blue Otter GC)": 6,
+    "iovanA (Forged To Shine)": 6,
+    "xalleby (Stray Cats (2))": 6,
+    "nonee (2Game)": 5,
+    "yuna (Leviatan)": 5,
+    "srN (G\u00eanias do Bem)": 5,
+    "Marti (Gentle Mates (2))": 5,
+    "battison (SEN Otters)": 5,
+    "ikyoo (ZennIT Orange)": 5,
+    "Miyori (Bar\u00e7a eSports)": 5,
+    "berryx (Gentle Mates (2))": 5,
+    "miNt (Gen.G GC)": 5,
+    "akamee (Caramelin)": 4,
+    "ennui (Teevee)": 4,
+    "melya (FlyQuest Red)": 4,
+    "Bizerra (Team Liquid Visa)": 4,
+    "Joliinaa (SK Nebula)": 4,
+    "edith (FlyQuest Red)": 4,
+    "CHURRITOS (Fusion)": 4,
+    "vii (G\u00eanias do Bem)": 3,
+    "Lendary (Team Brave Soldiers (2))": 3,
+    "mandy (Stellae Gaming (2))": 3,
+    "PuriTy (ALTERNATE aTTaX Ruby)": 3,
+    "alkyia (Karmine Corp GC)": 3,
+    "gaia (ALTERNATE aTTaX Ruby)": 3,
+    "Ayanami (Sasanqua)": 3,
+    "yunie (Cloud9 GC)": 3,
+    "reshi (Las Cabras GC)": 2,
+    "kon (ascend)": 2,
+    "Fire (1UP Esports)": 2,
+    "Iceey (:3)": 2,
+    "dodonut (Shopify Rebellion Gold)": 2,
+    "Naxa (Zen Esports (2))": 2,
+    "Lied (Akave Esports)": 2,
+    "freya (Leviatan)": 2,
+    "biazik (VISA KR\u00dc Blaze)": 2,
+    "poly (HYPA HYPA Esports)": 2,
+    "tokameite (Gentle Mates (2))": 2,
+    "Jazzyk1ns (FlyQuest Red)": 2,
+    "ReZet (Meikai Dolls)": 2,
+    "SaintClaws (Puppy Thieves)": 2,
+    "Sucette (ZennIT Orange)": 2,
+    "theia (FlyQuest Red)": 2,
+    "amy (G2 Gozen)": 2,
+    "rotting (Auraboros)": 2,
+    "adora (GIANTX (2))": 2,
+    "jid (Los Chudeles)": 2,
+    "Miku2 (Prasso Clan)": 1,
+    "nicky1 (Leviatan)": 1,
+    "mary (Team Falcons Vega)": 1,
+    "grahams (ascend)": 1,
+    "natas (1UP Esports)": 1,
+    "lule (Ainda estamos aqui)": 1,
+    "Ballooncat (Fisher Fumblers)": 1,
+    "colby (Hakikimori GC )": 1,
+    "Natasha05 (Team Brave Soldiers (2))": 1,
+    "bstrdd (MIBR (2))": 1,
+    "Miku (Fusion X)": 1,
+    "Tconda (Zen Esports (2))": 1,
+    "meL (Shopify Rebellion Gold)": 1,
+    "Theozy (N\u00e3o estamos aqui)": 1,
+    "Alluka (HYPA HYPA Esports)": 1,
+    "eva (GIANTX (2))": 1,
+    "Smurfette (GIANTX (2))": 1,
+    "vanitas (Ghost Gaming)": 1,
+    "LauGuz (MYVRA)": 1,
+    "BUFFALA (Fusion)": 1,
+    "GuterWoman (Fusion)": 1,
+    "Hinata1 (Looking For Laburo GC)": 1,
+    "matriix (ZennIT Orange)": 1,
+    "scaryshark (Puppy Thieves)": 1,
+    "Lyda (Bar\u00e7a eSports)": 1,
+    "Tastyy (Akave Esports)": 1,
+    "gabe (the luizas)": 1,
+    "Shuba Pato (Fusion)": 1,
+    "Rynoa (Daruma Synergy)": 1,
+    "melissa (Made In Brazil)": 1,
+    "nakano (Sasanqua)": 1,
+    "MyoH4nN (EOTO)": 1,
+    "332 (Gen.G GC)": 1,
+    "DaNa (Gen.G GC)": 1,
+    "zoriental (SwimTrek Blue)": 1
+  },
+  "second_contact_6s": 25,
+  "immediate_round_end": 18,
+  "verifiable_10s": 384,
+  "casts_before_ally": 327,
+  "casts_before_enemy": 407,
+  "casts_after_ally": 360,
+  "casts_after_enemy": 294,
+  "ability_before": {
+    "dark-cover (enemy)": 65,
+    "dark-cover (ally)": 42,
+    "recon-bolt (enemy)": 38,
+    "tailwind (ally)": 35,
+    "recon-bolt (ally)": 27,
+    "fault-line (ally)": 25,
+    "fault-line (enemy)": 24,
+    "paranoia (enemy)": 22,
+    "shrouded-step (enemy)": 20,
+    "shock-bolt (enemy)": 19,
+    "flashpoint (enemy)": 18,
+    "shock-bolt (ally)": 16,
+    "tailwind (enemy)": 14,
+    "cyber-cage (enemy)": 14,
+    "paranoia (ally)": 14,
+    "spycam (enemy)": 13,
+    "owl-drone (ally)": 12,
+    "flashpoint (ally)": 12,
+    "trapwire (enemy)": 11,
+    "high-gear (enemy)": 11,
+    "updraft (enemy)": 10,
+    "relay-bolt (enemy)": 10,
+    "cloudburst (enemy)": 9,
+    "aftershock (enemy)": 9,
+    "shrouded-step (ally)": 8,
+    "cloudburst (ally)": 8,
+    "owl-drone (enemy)": 8,
+    "blindside (ally)": 8,
+    "spycam (ally)": 8,
+    "cyber-cage (ally)": 7,
+    "blindside (enemy)": 7,
+    "gatecrash (enemy)": 7,
+    "relay-bolt (ally)": 7,
+    "rolling-thunder (ally)": 6,
+    "hunter's-fury (enemy)": 6,
+    "nanoswarm (enemy)": 6,
+    "snake-bite (enemy)": 6,
+    "turret (enemy)": 6,
+    "ruse (enemy)": 5,
+    "aftershock (ally)": 5,
+    "fast-lane (enemy)": 5,
+    "trapwire (ally)": 5,
+    "curveball (enemy)": 5,
+    "snake-bite (ally)": 5,
+    "stars (ally)": 4,
+    "refract (ally)": 4,
+    "nebula-dissipate (ally)": 4,
+    "double-tap (enemy)": 4,
+    "seize (ally)": 4,
+    "high-gear (ally)": 4,
+    "nanoswarm (ally)": 4,
+    "stealth-drone (enemy)": 3,
+    "hunter's-fury (ally)": 3,
+    "updraft (ally)": 3,
+    "undercut (enemy)": 3,
+    "guided-salvo (ally)": 3,
+    "prowler (ally)": 3,
+    "guiding-light (enemy)": 3,
+    "turret (ally)": 3,
+    "curveball (ally)": 3,
+    "rolling-thunder (enemy)": 2,
+    "arc-rose (enemy)": 2,
+    "fakeout (enemy)": 2,
+    "special-delivery (enemy)": 2,
+    "gravity-well (ally)": 2,
+    "stealth-drone (ally)": 2,
+    "fast-lane (ally)": 2,
+    "haunt (ally)": 2,
+    "gatecrash (ally)": 2,
+    "razorvine (enemy)": 2,
+    "guiding-light (ally)": 2,
+    "fakeout (ally)": 2,
+    "from-the-shadows (ally)": 2,
+    "rendezvous (ally)": 2,
+    "arc-rose (ally)": 2,
+    "from-the-shadows (enemy)": 2,
+    "rendezvous (enemy)": 2,
+    "hot-hands (ally)": 2,
+    "razorvine (ally)": 2,
+    "kill-contract (ally)": 1,
+    "stars (enemy)": 1,
+    "guided-salvo (enemy)": 1,
+    "nova-pulse (enemy)": 1,
+    "special-delivery (ally)": 1,
+    "light-speed (ally)": 1,
+    "poison-cloud (ally)": 1,
+    "steel-garden (enemy)": 1,
+    "prowler (enemy)": 1,
+    "kill-contract (enemy)": 1,
+    "lockdown (ally)": 1,
+    "contingency (ally)": 1,
+    "double-tap (ally)": 1,
+    "undercut (ally)": 1,
+    "nova-pulse (ally)": 1,
+    "sky-smoke (enemy)": 1,
+    "poison-cloud (enemy)": 1,
+    "gravnet (ally)": 1,
+    "neural-theft (ally)": 1,
+    "slow-orb (enemy)": 1,
+    "trailblazer (enemy)": 1,
+    "barrier-orb (enemy)": 1
+  },
+  "ability_after": {
+    "dark-cover (ally)": 43,
+    "dark-cover (enemy)": 42,
+    "cloudburst (ally)": 32,
+    "relay-bolt (ally)": 24,
+    "paranoia (enemy)": 22,
+    "tailwind (ally)": 20,
+    "recon-bolt (enemy)": 19,
+    "flashpoint (ally)": 18,
+    "paranoia (ally)": 18,
+    "rendezvous (ally)": 17,
+    "fault-line (enemy)": 15,
+    "fault-line (ally)": 15,
+    "shock-bolt (enemy)": 15,
+    "high-gear (enemy)": 15,
+    "recon-bolt (ally)": 13,
+    "high-gear (ally)": 13,
+    "owl-drone (ally)": 12,
+    "flashpoint (enemy)": 11,
+    "aftershock (enemy)": 10,
+    "tailwind (enemy)": 10,
+    "updraft (ally)": 9,
+    "shrouded-step (enemy)": 9,
+    "shock-bolt (ally)": 9,
+    "owl-drone (enemy)": 9,
+    "shrouded-step (ally)": 9,
+    "blindside (ally)": 9,
+    "cyber-cage (enemy)": 8,
+    "cloudburst (enemy)": 8,
+    "fast-lane (enemy)": 8,
+    "gatecrash (ally)": 7,
+    "cyber-cage (ally)": 7,
+    "aftershock (ally)": 7,
+    "fast-lane (ally)": 7,
+    "spycam (enemy)": 6,
+    "updraft (enemy)": 6,
+    "nanoswarm (enemy)": 6,
+    "relay-bolt (enemy)": 6,
+    "trapwire (enemy)": 5,
+    "double-tap (enemy)": 5,
+    "blaze (enemy)": 5,
+    "neural-theft (ally)": 5,
+    "prowler (ally)": 5,
+    "curveball (ally)": 5,
+    "guided-salvo (ally)": 4,
+    "trapwire (ally)": 4,
+    "nebula-dissipate (ally)": 4,
+    "from-the-shadows (ally)": 4,
+    "rolling-thunder (ally)": 4,
+    "undercut (enemy)": 4,
+    "blindside (enemy)": 4,
+    "fakeout (ally)": 4,
+    "hunter's-fury (enemy)": 4,
+    "neural-theft (enemy)": 3,
+    "light-speed (ally)": 3,
+    "fakeout (enemy)": 3,
+    "stars (ally)": 3,
+    "snake-bite (ally)": 3,
+    "kill-contract (enemy)": 3,
+    "arc-rose (ally)": 2,
+    "rolling-thunder (enemy)": 2,
+    "stars (enemy)": 2,
+    "stealth-drone (enemy)": 2,
+    "special-delivery (enemy)": 2,
+    "headhunter (ally)": 2,
+    "nanoswarm (ally)": 2,
+    "dimensional-drift (enemy)": 2,
+    "snake-bite (enemy)": 2,
+    "saturate (enemy)": 2,
+    "nightfall (ally)": 2,
+    "alarmbot (ally)": 2,
+    "hot-hands (ally)": 2,
+    "hot-hands (enemy)": 2,
+    "curveball (enemy)": 2,
+    "from-the-shadows (enemy)": 2,
+    "not-dead-yet (enemy)": 1,
+    "armageddon (ally)": 1,
+    "stealth-drone (ally)": 1,
+    "guided-salvo (enemy)": 1,
+    "special-delivery (ally)": 1,
+    "lockdown (ally)": 1,
+    "haunt (enemy)": 1,
+    "trailblazer (ally)": 1,
+    "alarmbot (enemy)": 1,
+    "pick-me-up (enemy)": 1,
+    "refract (ally)": 1,
+    "seize (ally)": 1,
+    "razorvine (ally)": 1,
+    "meddle (enemy)": 1,
+    "saturate (ally)": 1,
+    "stim-beacon (enemy)": 1,
+    "refract (enemy)": 1,
+    "guiding-light (enemy)": 1,
+    "contingency (enemy)": 1,
+    "poison-cloud (enemy)": 1,
+    "seekers (enemy)": 1,
+    "haunt (ally)": 1,
+    "trailblazer (enemy)": 1,
+    "blaze (ally)": 1
+  },
+  "median_samples_10s": 5.0,
+  "players_ge_8": 10,
+  "top_players": [
+    [
+      "StarBound (Wadadaa)",
+      18
+    ],
+    [
+      "DGZ (LOUD (1))",
+      16
+    ],
+    [
+      "JAWGEMO (G2 Esports)",
+      15
+    ],
+    [
+      "Ayumiii (HYPA HYPA Esports)",
+      13
+    ],
+    [
+      "dods (VISA KR\u00dc Blaze)",
+      13
+    ],
+    [
+      "t3xture (Gen.G)",
+      11
+    ],
+    [
+      "keznitdeuS (KR\u00dc Esports)",
+      10
+    ],
+    [
+      "Quest (Ninetails)",
+      10
+    ],
+    [
+      "waved (Leviatan)",
+      8
+    ],
+    [
+      "Atisca (Fusion)",
+      8
+    ]
+  ],
+  "top_players_vct": [
+    [
+      "DGZ (LOUD (1))",
+      16
+    ],
+    [
+      "JAWGEMO (G2 Esports)",
+      15
+    ],
+    [
+      "t3xture (Gen.G)",
+      11
+    ],
+    [
+      "keznitdeuS (KR\u00dc Esports)",
+      10
+    ],
+    [
+      "OXY (Cloud9)",
+      7
+    ],
+    [
+      "mada (NRG)",
+      6
+    ],
+    [
+      "aspas (MIBR (1))",
+      6
+    ],
+    [
+      "icy (Evil Geniuses)",
+      4
+    ],
+    [
+      "Sato (Leviat\u00e1n Esports)",
+      4
+    ],
+    [
+      "leaf (G2 Esports)",
+      3
+    ]
+  ],
+  "top_players_gc": [
+    [
+      "StarBound (Wadadaa)",
+      18
+    ],
+    [
+      "Ayumiii (HYPA HYPA Esports)",
+      13
+    ],
+    [
+      "dods (VISA KR\u00dc Blaze)",
+      13
+    ],
+    [
+      "Quest (Ninetails)",
+      10
+    ],
+    [
+      "waved (Leviatan)",
+      8
+    ],
+    [
+      "Atisca (Fusion)",
+      8
+    ],
+    [
+      "Bob (SwimTrek Blue)",
+      7
+    ],
+    [
+      "Elab0rate (Mak N Cheese)",
+      7
+    ],
+    [
+      "marceline (Cloud9 GC)",
+      7
+    ],
+    [
+      "Leen1 (Twisted Minds Orchid)",
+      7
+    ]
+  ],
+  "ability_before_top": [
+    [
+      "dark-cover (enemy)",
+      65
+    ],
+    [
+      "dark-cover (ally)",
+      42
+    ],
+    [
+      "recon-bolt (enemy)",
+      38
+    ],
+    [
+      "tailwind (ally)",
+      35
+    ],
+    [
+      "recon-bolt (ally)",
+      27
+    ],
+    [
+      "fault-line (ally)",
+      25
+    ],
+    [
+      "fault-line (enemy)",
+      24
+    ],
+    [
+      "paranoia (enemy)",
+      22
+    ],
+    [
+      "shrouded-step (enemy)",
+      20
+    ],
+    [
+      "shock-bolt (enemy)",
+      19
+    ],
+    [
+      "flashpoint (enemy)",
+      18
+    ],
+    [
+      "shock-bolt (ally)",
+      16
+    ]
+  ],
+  "ability_after_top": [
+    [
+      "dark-cover (ally)",
+      43
+    ],
+    [
+      "dark-cover (enemy)",
+      42
+    ],
+    [
+      "cloudburst (ally)",
+      32
+    ],
+    [
+      "relay-bolt (ally)",
+      24
+    ],
+    [
+      "paranoia (enemy)",
+      22
+    ],
+    [
+      "tailwind (ally)",
+      20
+    ],
+    [
+      "recon-bolt (enemy)",
+      19
+    ],
+    [
+      "flashpoint (ally)",
+      18
+    ],
+    [
+      "paranoia (ally)",
+      18
+    ],
+    [
+      "rendezvous (ally)",
+      17
+    ],
+    [
+      "fault-line (enemy)",
+      15
+    ],
+    [
+      "fault-line (ally)",
+      15
+    ]
+  ]
+}
