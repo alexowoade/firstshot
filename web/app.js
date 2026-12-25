@@ -43,7 +43,7 @@ function drawCalloutLabels(ctx, points, W, H) {
     const text = CALLOUT_SHORT[c.callout] || c.callout;
     ctx.font = c.hot ? "700 15px system-ui" : "600 13px system-ui";
     const w = ctx.measureText(text).width, h = c.hot ? 19 : 17;
-    const gap = 9;
+    const gap = 9 + (c.clearance || 0);
     const spots = {
       right: [c.x + gap, c.y - h / 2],
       left: [c.x - gap - w, c.y - h / 2],
@@ -75,7 +75,10 @@ function drawCalloutLabels(ctx, points, W, H) {
     // Every label gets a dark pill: grey text on the grey minimap
     // was too faint to read in the flat calibrated view.
     ctx.fillStyle = c.hot ? "rgba(0,0,0,.82)" : "rgba(0,0,0,.66)";
-    ctx.fillRect(x - 4, y - 2, w + 8, h + 3);
+    ctx.beginPath();
+    ctx.roundRect(x - 5, y - 2, w + 10, h + 3, 6);
+    ctx.fill();
+    if (c.is_site) { ctx.fillStyle = "#ff4655"; ctx.fillRect(x - 5, y - 2, 3, h + 3); }
     ctx.fillStyle = "#fff";
     ctx.fillText(text, x, y + h - 4);
   }
@@ -87,50 +90,13 @@ function drawCanvas(profile) {
   const W = canvas.width, H = canvas.height;
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
   if (minimap.complete && minimap.naturalWidth > 0) ctx.drawImage(minimap, 0, 0, W, H);
+  ctx.fillStyle = "rgba(5,8,14,.20)"; ctx.fillRect(0, 0, W, H);
   drawSectorTint(ctx, W, H);
+  const vig = ctx.createRadialGradient(W/2, H/2, W*.32, W/2, H/2, W*.72);
+  vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,.38)");
+  ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
   const byCallout = {};
   for (const c of pack.callouts) byCallout[c.callout] = c;
-  // Aggregate transition arcs, elevated with a soft shadow.
-  const transitions = []; // anchor branches are primary layer
-  const maxCount = Math.max(1, ...transitions.map(([, n]) => n));
-  ctx.lineCap = "round";
-  for (const [label, count] of transitions) {
-    const [from, to] = label.split(" -> ");
-    const a = byCallout[from], b = byCallout[to];
-    if (!a || !b) continue;
-    const x1 = a.u * W, y1 = a.v * H, x2 = b.u * W, y2 = b.v * H;
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 46 - count * 4;
-    ctx.strokeStyle = "rgba(0,0,0,.55)";
-    ctx.lineWidth = 3 + 9 * (count / maxCount);
-    ctx.beginPath(); ctx.moveTo(x1, y1 + 7);
-    ctx.quadraticCurveTo(mx, my + 7, x2, y2 + 7); ctx.stroke();
-    ctx.strokeStyle = "rgba(45,212,191,.88)";
-    ctx.lineWidth = 2 + 7 * (count / maxCount);
-    ctx.beginPath(); ctx.moveTo(x1, y1);
-    ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke();
-    ctx.fillStyle = "#ff4655";
-    ctx.beginPath(); ctx.arc(x2, y2, 6, 0, Math.PI * 2); ctx.fill();
-  }
-  // Same-zone holds: proportional rings, never vertical spikes.
-  if (false) for (const [callout, count] of profile.same_zone_holds || []) {
-    const c = byCallout[callout];
-    if (!c) continue;
-    ctx.strokeStyle = "rgba(251,191,36,.9)"; ctx.setLineDash([6,4]);
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(c.u * W, c.v * H, 14 + Math.min(30, count * 1.6), 0,
-      Math.PI * 2);
-    ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = "rgba(11,14,19,.86)";
-    ctx.beginPath();
-    ctx.arc(c.u*W + (14+Math.min(30,count*1.6))*.72,
-      c.v*H - (14+Math.min(30,count*1.6))*.72, 11, 0, Math.PI*2);
-    ctx.fill(); ctx.font = "700 11px system-ui"; ctx.fillStyle = "#fbbf24";
-    ctx.textAlign = "center";
-    ctx.fillText(String(count), c.u*W + (14+Math.min(30,count*1.6))*.72,
-      c.v*H - (14+Math.min(30,count*1.6))*.72 + 4);
-    ctx.textAlign = "left";
-  }
   drawBranches(ctx, W, H, profile);
   const active = new Set();
   for (const [label] of profile.top_transitions || [])
@@ -144,7 +110,10 @@ function drawCanvas(profile) {
     ctx.globalAlpha = hot ? 1 : 0.45;
     ctx.beginPath(); ctx.arc(x, y, c.is_site ? 6 : 4, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
-    labelPoints.push({ ...c, x, y, hot });
+    const rep = currentReplay(profile);
+    const clearance = rep && c.callout === rep.anchor_callout && clockT >= 0
+      ? 18 + rep.branches.filter(b => b.same_zone).length * 13 : 0;
+    labelPoints.push({ ...c, x, y, hot, clearance });
   }
   drawCalloutLabels(ctx, labelPoints, W, H);
   if (Math.abs(clockT) < 0.35) {
@@ -176,13 +145,13 @@ function drawSectorTint(ctx, W, H) {
         if (d < bestD) { bestD = d; best = c.sector; }
       }
       const i = (y * S + x) * 4;
-      if (best) { img.data.set([...rgb[best], 26], i); }
+      if (best) { img.data.set([...rgb[best], 18], i); }
     }
     tctx.putImageData(img, 0, 0);
   }
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(tintCanvas, 0, 0, W, H);
-  ctx.font = "700 22px system-ui"; ctx.fillStyle = "rgba(255,255,255,.75)";
+  ctx.font = "600 13px system-ui"; ctx.fillStyle = "rgba(255,255,255,.55)";
   ctx.fillText("nearest-anchor sector", 14, H - 14);
 }
 
@@ -195,14 +164,26 @@ function drawAim(ctx, W, H, profile) {
     const grad = ctx.createLinearGradient(x1, y1, x2, y2);
     grad.addColorStop(0, a.side === "ally" ? "#38bdf8" : "#f472b6");
     grad.addColorStop(1, "rgba(255,255,255,0)");
+    const fade = a.median_dt_s == null ? 1
+      : Math.max(0, Math.min(1, (clockT - a.median_dt_s) / 0.6));
+    ctx.save(); ctx.globalAlpha = 0.25 + 0.75 * fade;
     ctx.strokeStyle = grad; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.shadowColor = a.side === "ally" ? "#38bdf8" : "#f472b6";
+    ctx.shadowBlur = 8;
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.fillStyle = a.side === "ally" ? "#38bdf8" : "#f472b6";
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 11 * Math.cos(ang - .45), y2 - 11 * Math.sin(ang - .45));
+    ctx.lineTo(x2 - 11 * Math.cos(ang + .45), y2 - 11 * Math.sin(ang + .45));
+    ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#fff";
     ctx.beginPath(); ctx.arc(x1, y1, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
   for (const m of profile.cast_markers || []) {
     if (m.median_dt_s != null && clockT < m.median_dt_s) continue;
-    ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 2;
+    ctx.strokeStyle = m.side === "ally" ? "rgba(56,189,248,.85)" : "rgba(244,114,182,.85)"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(m.u * W, m.v * H, 7, 0, Math.PI * 2); ctx.stroke();
   }
@@ -300,9 +281,9 @@ function drawTilted(ctx, W, H, profile) {
       rep.u + (b.end_u - rep.u) * prog,
       rep.v + (b.end_v - rep.v) * prog, 0, W, H);
     ctx.strokeStyle = BRANCH_COLORS[b.outcome] || "#fff";
-    ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+    ctx.lineWidth = 2.5 + Math.min(4, b.count / 4); ctx.setLineDash([8, 6]);
     ctx.beginPath();
-    const r = 18 + bi * 9; // one ring per branch, flattened by the tilt
+    const r = 22 + bi * 12; // one ring per branch, flattened by the tilt
     if (b.same_zone) ctx.ellipse(x1, y1, r, r * Math.cos(0.62), 0, 0, Math.PI * 2 * Math.max(prog, .05));
     else { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
     ctx.stroke(); ctx.setLineDash([]);
@@ -315,8 +296,26 @@ function drawTilted(ctx, W, H, profile) {
 const BRANCH_COLORS = { fall_back:"#2dd4bf", "re-peek":"#fbbf24", hold:"#e8ecf3",
   rotate:"#818cf8", die:"#ff4655" };
 function drawContact(ctx, x, y) {
-  ctx.save(); ctx.fillStyle = "#ff4655"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+  ctx.save();
+  const pulse = Math.abs(clockT) < 1.2 ? 1 - Math.abs(clockT) / 1.2 : 0;
+  if (pulse > 0) {
+    ctx.strokeStyle = `rgba(255,70,85,${0.75 * pulse})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, 16 + 30 * (1 - pulse), 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.shadowColor = "#ff4655"; ctx.shadowBlur = 16;
+  ctx.fillStyle = "#ff4655"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function countBadge(ctx, x, y, count, color) {
+  ctx.save();
+  ctx.font = "700 12px system-ui";
+  const w = ctx.measureText(String(count)).width + 12;
+  ctx.fillStyle = "rgba(5,8,14,.88)";
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 10, w, 20, 10); ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+  ctx.fillText(String(count), x, y + 4);
   ctx.restore();
 }
 function branchTiming(b) {
@@ -335,25 +334,59 @@ function drawBranches(ctx, W, H, profile) {
   const rep = currentReplay(profile);
   if (!rep || clockT < 0) return;
   const x1 = rep.u * W, y1 = rep.v * H;
-  rep.branches.forEach((b, bi) => {
+  const maxCount = Math.max(1, ...rep.branches.map(b => b.count));
+  let ringIdx = 0;
+  rep.branches.forEach((b) => {
     const prog = (b.median_first_move_s==null||b.median_end_s==null) ? 1 : Math.max(0, Math.min(1,(clockT-b.median_first_move_s)/Math.max(0.5,b.median_end_s-b.median_first_move_s)));
-    ctx.strokeStyle = BRANCH_COLORS[b.outcome] || "#fff";
-    ctx.lineWidth = 2 + Math.min(6, b.count);
-    ctx.setLineDash([8, 6]);
+    const color = BRANCH_COLORS[b.outcome] || "#fff";
+    const strength = b.count / maxCount;
+    ctx.save();
+    ctx.globalAlpha = 0.45 + 0.55 * strength;
+    ctx.strokeStyle = color;
+    ctx.shadowColor = color; ctx.shadowBlur = 6 * strength;
+    ctx.lineWidth = 2.5 + 5 * Math.sqrt(strength);
+    ctx.lineCap = "round";
+    ctx.setLineDash([9, 6]);
     ctx.beginPath();
+    let ex, ey, badgeX, badgeY;
     if (b.same_zone) {
-      ctx.arc(x1, y1, 20 + bi * 11, 0,
-        Math.PI * 2 * Math.max(prog, 0.05));
+      const r = 24 + ringIdx * 14;
+      // Spread ring badges around the circle so counts never pile
+      // into one spot at the top of the rings.
+      const badgeAng = -Math.PI / 2 + ringIdx * (Math.PI / 3.2);
+      ringIdx++;
+      ctx.arc(x1, y1, r, -Math.PI / 2,
+        -Math.PI / 2 + Math.PI * 2 * Math.max(prog, 0.04));
+      const endAng = -Math.PI / 2 + Math.PI * 2 * Math.max(prog, 0.04);
+      ex = x1 + r * Math.cos(endAng); ey = y1 + r * Math.sin(endAng);
+      badgeX = x1 + r * Math.cos(badgeAng);
+      badgeY = y1 + r * Math.sin(badgeAng);
     } else {
       const x2 = b.end_u * W, y2 = b.end_v * H;
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x1 + (x2 - x1) * prog, y1 + (y2 - y1) * prog);
+      ex = x1 + (x2 - x1) * prog; ey = y1 + (y2 - y1) * prog;
+      ctx.moveTo(x1, y1); ctx.lineTo(ex, ey);
     }
     ctx.stroke(); ctx.setLineDash([]);
-    const ex = b.same_zone ? x1 + (20 + bi * 11) : x1 + (b.end_u * W - x1) * prog;
-    const ey = b.same_zone ? y1 : y1 + (b.end_v * H - y1) * prog;
-    ctx.fillStyle = BRANCH_COLORS[b.outcome] || "#fff";
-    ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2); ctx.fill();
+    // Trail dots behind the moving head, only while travelling.
+    if (!b.same_zone && prog > 0 && prog < 1) {
+      for (let i = 1; i <= 3; i++) {
+        const tp = Math.max(0, prog - i * 0.07);
+        ctx.globalAlpha = (0.45 + 0.55 * strength) * (0.5 - i * 0.13);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x1 + (b.end_u * W - x1) * tp,
+                y1 + (b.end_v * H - y1) * tp, 5 - i, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 0.45 + 0.55 * strength;
+    }
+    if (!b.same_zone) {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    ctx.restore();
+    if (prog >= 1) countBadge(ctx, badgeX ?? ex, (badgeY ?? ey - 16), b.count, color);
   });
   drawContact(ctx, x1, y1);
 }
