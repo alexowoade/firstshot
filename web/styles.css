@@ -132,8 +132,8 @@ footer{grid-area:footer;max-width:none;margin:0;padding:12px 0;font-size:13px}
 .cue-tab span{font-size:15px;font-weight:700}.cue-tab b{font-size:21px;line-height:1.15}
 .cue{background:none;border:0;margin:0;padding:14px 24px 14px 10px;display:flex;flex-direction:column;justify-content:center;gap:6px}
 .cue-lead{font-size:27px;line-height:1.22;font-weight:750;letter-spacing:-.01em;text-wrap:balance}.cue-proof{font-size:16px;color:#7fe9da;font-weight:600}
-main{grid-template-columns:minmax(0,1.25fr) minmax(420px,1fr);gap:16px;align-items:stretch}
-.map-panel{display:grid;grid-template-columns:max(440px,calc(100vh - 385px)) minmax(0,1fr);column-gap:20px;align-content:start}
+main{grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);gap:16px;align-items:stretch}
+.map-panel{display:grid;grid-template-columns:max(500px,calc(100vh - 330px)) minmax(0,1fr);column-gap:20px;align-content:start}
 .map-panel>*{grid-column:1/-1}.map-panel>.map-stage{grid-column:1}.map-panel>.legend{grid-column:2;grid-row:3;flex-direction:column;align-self:center;gap:11px;margin:0;font-size:14px;color:#c9d5ee}
 #haven-canvas{width:100%}
 .replay-bar{background:#070d1c;border-color:var(--line);border-radius:4px;margin:10px 0 6px;padding:8px 10px}
