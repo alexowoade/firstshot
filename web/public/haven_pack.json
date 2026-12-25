@@ -2,12 +2,45 @@
   "schema": "firstshot-haven-pack/1",
   "map": "Haven",
   "event_definition": "first Operator contact (damage or kill); no weapon-fired event exists in GRID feed",
+  "corpus_series": {
+    "VCT": 47,
+    "Game Changers": 349
+  },
   "corpus_haven_series": {
     "VCT": 47,
     "Game Changers": 349
   },
   "series_scanned": 131,
+  "games_scanned": 131,
+  "rounds": 2678,
+  "holder_rounds": 795,
   "contacts": 412,
+  "contacts_by_circuit": {
+    "VCT": 112,
+    "Game Changers": 300
+  },
+  "lethal_by_circuit": {
+    "VCT": 104,
+    "Game Changers": 287
+  },
+  "agent_counts": {
+    "jett": 120,
+    "neon": 100,
+    "yoru": 59,
+    "chamber": 54,
+    "omen": 28,
+    "sova": 16,
+    "waylay": 15,
+    "viper": 5,
+    "cypher": 4,
+    "vyse": 3,
+    "killjoy": 3,
+    "breach": 1,
+    "iso": 1,
+    "skye": 1,
+    "fade": 1,
+    "phoenix": 1
+  },
   "callouts": [
     {
       "callout": "A Garden",
@@ -19832,9 +19865,10 @@
     "Aggregate counts only; no raw GRID data in this pack.",
     "Nearest-callout zones are approximations, not polygons.",
     "Unknown outcomes stay explicit in every denominator.",
-    "Haven VCT evidence is thinner than Game Changers (47 VCT Haven series in corpus vs 349 GC).",
+    "Haven VCT evidence is thinner than Game Changers (47 VCT Haven series in corpus vs 349 GC); selection is all VCT plus an evenly spaced GC set and Cloud9 series.",
     "Missed Operator shots are invisible: no weapon-fired event.",
     "About 6 position samples per 10s; branches are aggregate medians, timings suppressed under n=3.",
-    "Player samples are small; split outcomes decline confident advice."
+    "Player samples are small; split outcomes decline confident advice.",
+    "Agent profiles group many players and both circuits; they show agent tendency, not one opponent."
   ]
 }

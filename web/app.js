@@ -3,19 +3,29 @@ const OUTCOMES = ["fall_back", "re-peek", "hold", "rotate", "die"];
 const LABELS = { fall_back: "Reposition", "re-peek": "Re-peek", hold: "Hold",
   rotate: "Rotate", die: "Die", unknown: "Unknown" };
 let pack = null;
+const MAPS = {
+  haven: { name: "Haven", pack: "public/haven_pack.json",
+           image: "public/haven.png" },
+  ascent: { name: "Ascent", pack: "public/ascent_pack.json",
+            image: "public/ascent.png" },
+};
+let currentMap = "haven";
+const agentName = a => a.charAt(0).toUpperCase() + a.slice(1);
 let tilted = false;
 let clockT = 8;
 let anchorIdx = 0;
 let playTimer = null;
 const minimap = new Image();
-minimap.src = "public/haven.png";
+minimap.src = MAPS.haven.image;
 
 function currentProfile() {
   const slice = document.getElementById("slice").value;
   const player = document.getElementById("player").value;
   if (slice === "player") return [player, pack.players[player]];
-  if (slice === "baseline") return ["Haven baseline", pack.baseline];
+  if (slice === "baseline") return [`${pack.map} baseline`, pack.baseline];
   const [kind, name] = slice.split(/-(.+)/);
+  if (kind === "agent")
+    return [`Agent: ${agentName(name)}`, pack.by_agent[name]];
   const source = kind === "side" ? pack.by_side
     : kind === "circuit" ? pack.by_circuit : pack.by_armor;
   return [`${name} baseline`, source[name]];
@@ -31,6 +41,12 @@ const LABEL_SIDE = {
   "Attacker Side Spawn": "left", "C Cubby": "right",
   "C Lobby": "right", "Mid Courtyard": "lower-left", "Mid Window": "upper-right",
   "Mid Doors": "right",
+  // Ascent close pairs: A Window/A Garden, Mid Pizza/Mid Market,
+  // Mid Courtyard/Mid Bottom, B Main/B Site.
+  "A Wine": "left", "A Window": "left", "A Garden": "right",
+  "Mid Pizza": "upper-left", "Mid Market": "lower-left",
+  "Mid Bottom": "right", "B Site": "lower-left", "B Main": "right",
+  "B Boat House": "right",
 };
 
 function drawCalloutLabels(ctx, points, W, H) {
@@ -55,7 +71,12 @@ function drawCalloutLabels(ctx, points, W, H) {
       "lower-left": [c.x - gap - w, c.y + gap],
     };
     const preferred = LABEL_SIDE[c.callout] || "right";
-    const names = [preferred, ...Object.keys(spots).filter(n => n !== preferred)];
+    // Branch destinations keep their preferred side: the endpoint dot
+    // and arrow land on the callout centre, so flipping sides for a
+    // small label overlap puts the text under the branch (B Site).
+    const names = c.clearance > 0 && c.callout !== undefined && preferred
+      ? [preferred]
+      : [preferred, ...Object.keys(spots).filter(n => n !== preferred)];
     let best = null;
     for (const name of names) {
       let [x, y] = spots[name];
@@ -111,8 +132,13 @@ function drawCanvas(profile) {
     ctx.beginPath(); ctx.arc(x, y, c.is_site ? 6 : 4, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
     const rep = currentReplay(profile);
+    // Clear the anchor rings and any branch destination badge, so a
+    // site label (Ascent B Site) is never written under a count badge.
+    const isDest = rep && clockT >= 0 && rep.branches.some(
+      b => !b.same_zone && b.to_callout === c.callout);
     const clearance = rep && c.callout === rep.anchor_callout && clockT >= 0
-      ? 18 + rep.branches.filter(b => b.same_zone).length * 13 : 0;
+      ? 18 + rep.branches.filter(b => b.same_zone).length * 13
+      : isDest ? 36 : 0;
     labelPoints.push({ ...c, x, y, hot, clearance });
   }
   drawCalloutLabels(ctx, labelPoints, W, H);
@@ -198,7 +224,7 @@ function project3d(u, v, heightM, W, H) {
   const scale = W * 0.96;
   const x = (u - 0.5) * scale;
   const yPlane = (v - 0.5) * scale;
-  const z = (heightM || 0) / 133 * scale; // Haven UV span ~133 m
+  const z = (heightM || 0) / 133 * scale; // map UV span ~133 m
   const y = yPlane * Math.cos(tilt) - z * Math.sin(tilt);
   const depth = yPlane * Math.sin(tilt) + z * Math.cos(tilt);
   const persp = 1 + depth / (W * 2.4);
@@ -448,7 +474,7 @@ function render() {
     (profile.top_transitions || []).map(([label, n]) =>
       `<li>${label}: ${n}</li>`).join("") + "</ul>";
   document.getElementById("brief-body").innerHTML =
-    `<p><strong>${title}</strong>, Haven. ${profile.lethal} lethal of ` +
+    `<p><strong>${title}</strong>, ${pack.map}. ${profile.lethal} lethal of ` +
     `${total} first Operator contacts. Known outcomes ${known}, ` +
     `unknown ${profile.unknown}.</p>` +
     `<p class="brief-cue"><strong>Punish cue:</strong> ${profile.punish_cue}</p><ul>` +
@@ -495,16 +521,41 @@ function render() {
   }
 }
 
-async function init() {
+async function loadPack(mapKey) {
+  currentMap = MAPS[mapKey] ? mapKey : "haven";
+  const cfg = MAPS[currentMap];
   try {
-  const res = await fetch("public/haven_pack.json");
-  if (!res.ok) throw new Error(res.status);
-  pack = await res.json();
-  } catch (err) { document.getElementById("verdict-title").textContent="Data failed to load. Refresh or check haven_pack.json."; return; }
+    const res = await fetch(cfg.pack);
+    if (!res.ok) throw new Error(res.status);
+    pack = await res.json();
+  } catch (err) {
+    document.getElementById("verdict-title").textContent =
+      `Data failed to load. Refresh or check ${cfg.pack}.`;
+    return false;
+  }
+  tintCanvas = null; // sector tint is per-map
+  minimap.src = cfg.image;
+  document.title = `First Shot: ${pack.map} Operator next-decision scout`;
+  document.getElementById("sub").textContent =
+    `The enemy Operator makes first contact on ${pack.map}. ` +
+    "What does that player do next, and how do we punish it?";
   document.getElementById("event-definition").textContent =
-    `Event: ${pack.event_definition}. ${pack.contacts} Haven contacts ` +
+    `Event: ${pack.event_definition}. ${pack.contacts} ${pack.map} contacts ` +
     `from ${pack.series_scanned} series.`;
+  const vct = (pack.by_circuit.VCT || {}).contacts || 0;
+  const gc = (pack.by_circuit["Game Changers"] || {}).contacts || 0;
+  document.getElementById("evidence-strip").textContent =
+    `${pack.contacts} ${pack.map} contacts · ${pack.series_scanned} series · ` +
+    `VCT ${vct} / Game Changers ${gc} · ${pack.baseline.lethal} lethal`;
+  document.getElementById("baseline-option").textContent =
+    `${pack.map} baseline (all contacts)`;
+  document.getElementById("canvas-title").innerHTML =
+    `Calibrated ${pack.map} Canvas <span class="tag">with cast direction</span>`;
+  document.getElementById("brief-title").textContent =
+    `Anti-Operator Brief: ${pack.map}`;
   const select = document.getElementById("player");
+  const keepPlayer = select.value;
+  select.innerHTML = "";
   for (const name of Object.keys(pack.players)) {
     const opt = document.createElement("option");
     opt.value = name;
@@ -514,8 +565,40 @@ async function init() {
     opt.textContent = badge ? `${name} [${badge}] (${pack.players[name].contacts})` : `${name} (${pack.players[name].contacts})`;
     select.appendChild(opt);
   }
+  if (pack.players[keepPlayer]) select.value = keepPlayer;
+  // Agent slice: same one moment, grouped by the Operator player's
+  // agent. Only agents with >=10 contacts are in the pack.
+  const slice = document.getElementById("slice");
+  const keepSlice = slice.value;
+  document.getElementById("agent-options")?.remove();
+  const group = document.createElement("optgroup");
+  group.id = "agent-options";
+  group.label = "Agent (Operator player)";
+  for (const [agent, profile] of Object.entries(pack.by_agent || {})) {
+    const opt = document.createElement("option");
+    opt.value = `agent-${agent}`;
+    opt.textContent = `Agent: ${agentName(agent)} (${profile.contacts})`;
+    group.appendChild(opt);
+  }
+  slice.appendChild(group);
+  slice.value = [...slice.options].some(o => o.value === keepSlice)
+    ? keepSlice : "player";
   document.getElementById("limits").innerHTML =
     pack.honest_limits.map(l => `<li>${l}</li>`).join("");
+  anchorIdx = 0;
+  render();
+  return true;
+}
+
+async function init() {
+  const select = document.getElementById("player");
+  const startMap = new URLSearchParams(location.search).get("map");
+  if (MAPS[startMap]) document.getElementById("map").value = startMap;
+  document.getElementById("map").addEventListener("change", async (e) => {
+    clearInterval(playTimer); playTimer = null;
+    document.getElementById("play").textContent = "Play";
+    await loadPack(e.target.value);
+  });
   select.addEventListener("change", () => {
     document.getElementById("slice").value = "player";
     anchorIdx = 0; clearInterval(playTimer); playTimer = null; render();
@@ -531,7 +614,7 @@ async function init() {
     document.getElementById("brief-map-img").src =
       canvas.toDataURL("image/png");
     document.getElementById("brief-map-caption").textContent =
-      `${tilted ? "Tilted tactical plane" : "Calibrated Haven Canvas"}, snapshot at print time.`;
+      `${tilted ? "Tilted tactical plane" : `Calibrated ${pack.map} Canvas`}, snapshot at print time.`;
     window.print();
   });
   document.getElementById("toggle-tilt").addEventListener("click", (e) => {
@@ -576,7 +659,7 @@ async function init() {
     else if (e.key === "ArrowLeft") setClock(Math.round((clockT - 0.2) * 10) / 10);
     else if (e.key === "ArrowRight") setClock(Math.round((clockT + 0.2) * 10) / 10);
   });
-  minimap.addEventListener("load", render);
-  render();
+  minimap.addEventListener("load", () => { if (pack) render(); });
+  await loadPack(document.getElementById("map").value);
 }
 init();

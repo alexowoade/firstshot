@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Build the licence-safe public Haven coach pack.
+"""Build the licence-safe public coach pack for one map.
+
+Haven by default; --map Ascent builds the Ascent pack with the
+same engine, thresholds and honesty rules (aggregate only,
+n<3 suppressed, unknown explicit). Agent profiles (by_agent,
+>=10 contacts) are built for both maps.
 
 Single engine: reuses probe_first_shot.process_series and
 haven_extract.select_rows. No duplicated streaming or contact
@@ -10,6 +15,9 @@ only to an optional gitignored derived/ path.
 Usage:
     STL_DATA_DIR=../stl-hackathon-2026-grid-starter \
       python3 scripts/build_haven_pack.py \
+        --map-cache reports/valorant_maps_cache.json
+    STL_DATA_DIR=../stl-hackathon-2026-grid-starter \
+      python3 scripts/build_haven_pack.py --map Ascent \
         --map-cache reports/valorant_maps_cache.json
 """
 
@@ -27,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from classify import ESCAPE_ABILITIES, classify_coach_outcome  # noqa: E402
 from forecast import build_punish_cue, forecast_distribution  # noqa: E402
 from haven_extract import select_rows  # noqa: E402
-from haven_zones import HavenZoneMap  # noqa: E402
+from haven_zones import MapZoneMap  # noqa: E402
 from probe_first_shot import (classify_circuit, process_series,  # noqa: E402
                               stream_jsonl_zst)
 
@@ -241,10 +249,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", default=os.environ.get(
         "STL_DATA_DIR", "../stl-hackathon-2026-grid-starter"))
+    parser.add_argument("--map", default="Haven",
+                        choices=("Haven", "Ascent"))
     parser.add_argument("--gc-limit", type=int, default=80)
     parser.add_argument("--map-cache",
                         default="reports/valorant_maps_cache.json")
-    parser.add_argument("--out", default="web/public/haven_pack.json")
+    parser.add_argument("--out", default=None,
+                        help="default web/public/<map>_pack.json")
     parser.add_argument("--local-replay-out", default=None,
                         help="gitignored derived/ path only")
     args = parser.parse_args()
@@ -253,14 +264,16 @@ def main():
               file=sys.stderr)
         return 1
     data_root = Path(args.data_dir)
-    zones = HavenZoneMap.from_cache(args.map_cache)
+    zones = MapZoneMap.from_cache(args.map_cache, args.map)
     global ZONES
     ZONES = zones
-    rows, corpus = select_rows(data_root, args.gc_limit)
+    rows, corpus = select_rows(data_root, args.gc_limit,
+                               map_name=args.map.lower())
     callout_uv = {c["callout"]: (c["u"], c["v"])
                   for c in zones.public_callout_table()}
 
     records = []
+    games_scanned = rounds = holder_rounds = 0
     local_replays = []
     player_labels = {}
     for index, row in enumerate(rows, 1):
@@ -283,8 +296,11 @@ def main():
                             isinstance(view.get("x"), (int, float)):
                         cast_detail[eid] = (pos, view)
         for game in valid:
-            if game.map_name != "haven":
+            if game.map_name != args.map.lower():
                 continue
+            games_scanned += 1
+            rounds += len(game.rounds)
+            holder_rounds += len(game.holder_rounds)
             for rec in game.contacts.values():
                 escape_dt = escape_name = None
                 utility = []
@@ -395,13 +411,23 @@ def main():
                 if len(rs) >= minimum}
 
     pack = {
-        "schema": "firstshot-haven-pack/1",
-        "map": "Haven",
+        "schema": f"firstshot-{args.map.lower()}-pack/1",
+        "map": args.map,
         "event_definition": "first Operator contact (damage or kill); "
                             "no weapon-fired event exists in GRID feed",
-        "corpus_haven_series": corpus,
+        "corpus_series": corpus,
+        f"corpus_{args.map.lower()}_series": corpus,
         "series_scanned": len(rows),
+        "games_scanned": games_scanned,
+        "rounds": rounds,
+        "holder_rounds": holder_rounds,
         "contacts": len(records),
+        "contacts_by_circuit": dict(collections.Counter(
+            r["circuit"] for r in records)),
+        "lethal_by_circuit": dict(collections.Counter(
+            r["circuit"] for r in records if r["lethal"])),
+        "agent_counts": dict(collections.Counter(
+            r["agent"] for r in records).most_common()),
         "callouts": zones.public_callout_table(),
         "baseline": profile(records, callout_uv),
         "by_circuit": grouped("circuit"),
@@ -423,14 +449,21 @@ def main():
             "Aggregate counts only; no raw GRID data in this pack.",
             "Nearest-callout zones are approximations, not polygons.",
             "Unknown outcomes stay explicit in every denominator.",
-            "Haven VCT evidence is thinner than Game Changers "
-            "(47 VCT Haven series in corpus vs 349 GC).",
+            f"{args.map} VCT evidence is thinner than Game Changers "
+            f"({corpus.get('VCT', 0)} VCT {args.map} series in corpus "
+            f"vs {corpus.get('Game Changers', 0)} GC); selection is "
+            "all VCT plus an evenly spaced GC set and Cloud9 series.",
             "Missed Operator shots are invisible: no weapon-fired event.",
             "About 6 position samples per 10s; branches are aggregate medians, timings suppressed under n=3.",
             "Player samples are small; split outcomes decline confident advice.",
-        ],
+            "Agent profiles group many players and both circuits; "
+            "they show agent tendency, not one opponent.",
+        ] + (["Outcome thresholds were calibrated on Haven contacts "
+              "and applied unchanged to Ascent; Ascent sensitivity "
+              "has not been run."] if args.map == "Ascent" else []),
     }
-    out = Path(args.out)
+    out = Path(args.out or
+               f"web/public/{args.map.lower()}_pack.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(pack, indent=2), encoding="utf-8")
     if args.local_replay_out:
@@ -439,7 +472,7 @@ def main():
         Path(args.local_replay_out).write_text(
             json.dumps(local_replays), encoding="utf-8")
     base = pack["baseline"]
-    print(f"Haven pack: {len(records)} contacts, outcomes "
+    print(f"{args.map} pack: {len(records)} contacts, outcomes "
           f"{base['outcomes']}, unknown {base['unknown']}, "
           f"players>=5 {len(pack['players'])}")
     print(f"Aggregate pack: {out}")

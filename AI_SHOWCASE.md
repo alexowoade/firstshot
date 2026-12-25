@@ -70,3 +70,18 @@ Claude edited the files and ran the checks below. No Junie work here.
   test caught it, the print spacing was tightened, and all 114
   combinations of view and contact spot were measured to fit on one page
   (Letter and A4). 37 tests pass.
+
+## 25 December 2026 Ascent second map and agent slice with Muse
+Alex approved both expansions on 25 December 2026, narrow-deep kept:
+same one Operator first-contact question, no new tabs. Muse (not
+Junie, no JetBrains credits used) generalized the pack builder, zone
+resolver and series selection by map, built the Ascent aggregate pack
+(113 series, 481 contacts, VCT 163 / Game Changers 318, 447 lethal,
+unknown 45), added the Haven/Ascent map switch and agent profiles
+(agents with at least 10 contacts on each map) to the View selector,
+and updated tests to cover both packs. Corrections and limits kept
+honest: thresholds were calibrated on Haven and applied unchanged to
+Ascent, Ascent sensitivity has not been run, validation remains
+Haven only, and agent profiles group many players and both circuits.
+Nothing was committed, pushed or deployed in this session; Alex
+checks the result on his PC first.

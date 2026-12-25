@@ -1,4 +1,4 @@
-"""Haven zone resolver from public valorant-api.com callouts.
+"""Map zone resolver (Haven and Ascent) from public valorant-api.com callouts.
 
 Calibration verified 24 December 2026: swapped UV projection puts
 85/85 bomb plants inside [0,1] across two probed series, and Haven
@@ -18,9 +18,9 @@ SECTORS = {"a": "A", "b": "B", "c": "C", "mid": "Mid",
 MAX_CALLOUT_DIST_CM = 2500.0
 
 
-class HavenZoneMap:
+class MapZoneMap:
     def __init__(self, map_entry):
-        self.display_name = map_entry.get("displayName") or "Haven"
+        self.display_name = map_entry.get("displayName") or "Map"
         self.x_mult = float(map_entry["xMultiplier"])
         self.y_mult = float(map_entry["yMultiplier"])
         self.x_add = float(map_entry["xScalarToAdd"])
@@ -44,17 +44,17 @@ class HavenZoneMap:
                 "z": float(loc["z"]) if isinstance(loc.get("z"), (int, float)) else None,
                 "is_site": region.lower() == "site"})
         if not self.callouts:
-            raise ValueError("Haven callouts missing")
+            raise ValueError(f"{self.display_name} callouts missing")
 
     @classmethod
-    def from_cache(cls, cache_path):
+    def from_cache(cls, cache_path, map_name="Haven"):
         raw = json.loads(Path(cache_path).read_text(encoding="utf-8"))
         entries = raw.get("data", []) if isinstance(raw, dict) else raw
         for entry in entries or []:
-            if (entry.get("displayName") or "").lower() == "haven" \
-                    and entry.get("callouts"):
+            if (entry.get("displayName") or "").lower() == \
+                    map_name.lower() and entry.get("callouts"):
                 return cls(entry)
-        raise ValueError("Haven missing from map cache")
+        raise ValueError(f"{map_name} missing from map cache")
 
     def project_uv(self, x, y):
         # Swapped axes, verified against bomb plants.
@@ -80,3 +80,11 @@ class HavenZoneMap:
                  "u": round(self.project_uv(a["x"], a["y"])[0], 5),
                  "v": round(self.project_uv(a["x"], a["y"])[1], 5)}
                 for a in self.callouts]
+
+
+class HavenZoneMap(MapZoneMap):
+    """Backwards-compatible Haven alias."""
+
+    @classmethod
+    def from_cache(cls, cache_path, map_name="Haven"):
+        return super().from_cache(cache_path, map_name)

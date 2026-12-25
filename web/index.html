@@ -3,26 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>First Shot: Haven Operator next-decision scout</title>
+<title>First Shot: Operator next-decision scout</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header>
   <h1>First Shot</h1>
-  <p class="sub">The enemy Operator makes first contact on Haven.
+  <p class="sub" id="sub">The enemy Operator makes first contact on Haven.
   What does that player do next, and how do we punish it?</p>
   <p class="honest" id="event-definition"></p>
-  <p class="evidence-strip">412 Haven contacts · 131 series · VCT 112 / Game Changers 300 · 391 lethal</p>
+  <p class="evidence-strip" id="evidence-strip">412 Haven contacts · 131 series · VCT 112 / Game Changers 300 · 391 lethal</p>
 </header>
 
 <section class="controls">
+  <label>Map
+    <select id="map">
+      <option value="haven">Haven</option>
+      <option value="ascent">Ascent</option>
+    </select>
+  </label>
   <label>Opponent
     <select id="player"></select>
   </label>
   <label>View
     <select id="slice">
       <option value="player">Player profile</option>
-      <option value="baseline">Haven baseline (all contacts)</option>
+      <option value="baseline" id="baseline-option">Haven baseline (all contacts)</option>
       <option value="circuit-VCT">VCT baseline</option>
       <option value="circuit-Game Changers">Game Changers baseline</option>
       <option value="side-defender">Defense baseline</option>
@@ -43,13 +49,13 @@
 
 <main>
   <section class="map-panel">
-    <h2>Calibrated Haven Canvas <span class="tag">with cast direction</span></h2>
+    <h2 id="canvas-title">Calibrated Haven Canvas <span class="tag">with cast direction</span></h2>
     <div class="anchor-strip"><span>Contact anchor:</span>
       <span id="anchor-chips"></span>
       <span id="anchor-meta" class="note"></span></div>
     <div class="map-stage">
       <canvas id="haven-canvas" width="720" height="720"
-        aria-label="Haven minimap with callout anchors and start to next callout transitions"></canvas>
+        aria-label="Map minimap with callout anchors and start to next callout transitions"></canvas>
     </div>
     <div class="replay-bar">
       <button id="play" type="button">Play</button>
@@ -92,11 +98,11 @@
 </main>
 
 <section id="brief" class="brief">
-  <h2>Anti-Operator Brief: Haven</h2>
+  <h2 id="brief-title">Anti-Operator Brief: Haven</h2>
   <div class="brief-grid"><div id="brief-body"></div>
   <figure class="brief-figure"><img id="brief-map-img"
-    alt="Calibrated Haven Canvas snapshot">
-  <figcaption id="brief-map-caption">Calibrated Haven Canvas snapshot at print time.</figcaption>
+    alt="Calibrated map canvas snapshot">
+  <figcaption id="brief-map-caption">Calibrated map canvas snapshot at print time.</figcaption>
   </figure></div>
 </section>
 

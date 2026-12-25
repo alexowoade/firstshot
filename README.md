@@ -34,6 +34,15 @@ that map: re-peek, hold, reposition, rotate, die, or unknown. Every count
 shows its denominator. The output a coach keeps is a one-page
 anti-Operator brief.
 
+Two maps, same one question: Haven and Ascent. The map switch changes
+the dataset, canvas, anchors and brief; nothing else widens. Inside
+each map, the View selector also groups the same moment by the
+Operator player's agent (agents with at least 10 contacts), so a coach
+can compare, for example, Jett on Ascent (240 contacts) with Neon on
+Haven (100 contacts; Neon has only 3 Ascent contacts, so no Ascent
+Neon profile is shown). Agent profiles group many players and both
+circuits; they show agent tendency, not one opponent.
+
 ## Honest event definition (data gate, 24 December 2026)
 
 The official GRID starter feed was probed on 24 December 2026.
@@ -69,12 +78,26 @@ Started 24 December 2026. Data gate PASS for a Haven-first build:
 80-series balanced scan found 640 first Operator contacts, 627
 verifiable within 10 s. Haven extraction over 131 series found 412
 contacts, 391 lethal, 355 defender-side. Coach layer (die, re-peek,
-hold, reposition, rotate, unknown), Haven zones and historical tendency
+hold, reposition, rotate, unknown), map zones and historical tendency
 counts with unknown kept explicit are in `src/`. Haven baseline: reposition 196,
-re-peek 25, hold 41, die 46, rotate 41, unknown 63 of 412. Single-screen UI
-in `web/` with Calibrated Haven Canvas (with cast direction), tilted
-tactical plane toggle and printable one-page brief. See
-`docs/DATA_GATE.md`.
+re-peek 25, hold 41, die 46, rotate 41, unknown 63 of 412.
+
+Ascent added 25 December 2026 with the same recipe and thresholds:
+all 32 VCT Ascent series in the corpus, an evenly spaced 80-series
+Game Changers set, and every Cloud9 Ascent series, 113 series and
+113 Ascent games scanned, 481 contacts (VCT 163, Game Changers 318),
+447 lethal, 390 defender-side. Ascent baseline: reposition 234,
+re-peek 33, hold 56, die 51, rotate 62, unknown 45 of 481. Top
+contact anchors: B Main 76, A Rafters 66, B Site 55, Mid Market 45.
+Agent profiles with at least 10 contacts: Haven Jett 120, Neon 100,
+Yoru 59, Chamber 54, Omen 28, Sova 16, Waylay 15; Ascent Jett 240,
+Yoru 88, Chamber 78, Waylay 28, Vyse 12. Outcome thresholds were
+calibrated on Haven and applied unchanged to Ascent; Ascent
+sensitivity has not been run, and the validation below is Haven only.
+
+Single-screen UI in `web/` with a Haven/Ascent map switch, Calibrated
+Canvas (with cast direction), tilted tactical plane toggle and
+printable one-page brief. See `docs/DATA_GATE.md`.
 Planned submission 11 January 2027, then freeze. Deadline
 12 January 2027, 20:00 WAT.
 
@@ -96,9 +119,11 @@ Output is aggregate counts only. See `docs/DATA_GATE.md`.
 
 ```bash
 # 1. The probe above also saves the public map data the pack needs.
-# 2. Rebuild the public aggregate pack:
+# 2. Rebuild the public aggregate packs (Haven, then Ascent):
 STL_DATA_DIR=../stl-hackathon-2026-grid-starter \
   python3 scripts/build_haven_pack.py
+STL_DATA_DIR=../stl-hackathon-2026-grid-starter \
+  python3 scripts/build_haven_pack.py --map Ascent
 # 3. Run the tests. The print test needs Chrome or Chromium.
 python3 -m unittest discover -s tests
 ```

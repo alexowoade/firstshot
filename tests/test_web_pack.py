@@ -32,13 +32,32 @@ const ready = setInterval(() => {
 class PublicPack(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        pack = json.loads((WEB / "public" / "haven_pack.json")
-                          .read_text(encoding="utf-8"))
-        cls.profiles = {"baseline": pack["baseline"]}
-        for group in ("by_circuit", "by_side", "by_armor", "by_agent",
-                      "players"):
-            for name, profile in pack[group].items():
-                cls.profiles[f"{group}:{name}"] = profile
+        cls.packs = {}
+        cls.profiles = {}
+        for map_name in ("haven", "ascent"):
+            pack = json.loads((WEB / "public" / f"{map_name}_pack.json")
+                              .read_text(encoding="utf-8"))
+            cls.packs[map_name] = pack
+            cls.profiles[f"{map_name}:baseline"] = pack["baseline"]
+            for group in ("by_circuit", "by_side", "by_armor",
+                          "by_agent", "players"):
+                for name, profile in pack[group].items():
+                    cls.profiles[f"{map_name}:{group}:{name}"] = profile
+
+    def test_both_maps_present_with_agent_slice(self):
+        for map_name, pack in self.packs.items():
+            self.assertEqual(pack["map"].lower(), map_name)
+            self.assertTrue((WEB / "public" / f"{map_name}.png").exists())
+            # Agent slice: only agents with enough contacts to read.
+            self.assertTrue(pack["by_agent"], map_name)
+            for agent, profile in pack["by_agent"].items():
+                self.assertGreaterEqual(profile["contacts"], 10,
+                                        f"{map_name}:{agent}")
+            sectors = {c["sector"] for c in pack["callouts"]}
+            self.assertTrue({"A", "B", "Mid"} <= sectors, map_name)
+            self.assertEqual(
+                sum(p["contacts"] for p in pack["by_circuit"].values()),
+                pack["contacts"], map_name)
 
     def test_counts_add_up(self):
         for name, p in self.profiles.items():
@@ -97,26 +116,24 @@ class PrintedBrief(unittest.TestCase):
         server = http.server.ThreadingHTTPServer(
             ("127.0.0.1", 0), functools.partial(Handler, directory=str(WEB)))
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        views = ("view=player", "view=baseline", "view=baseline&tilt=1")
+        views = ("view=player", "view=baseline", "view=baseline&tilt=1",
+                 "map=ascent&view=baseline", "map=ascent&view=agent-jett")
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            jobs = []
             try:
+                # Sequential: five parallel headless Chromes starve a
+                # small PC and the first job times out before printing.
                 for i, view in enumerate(views):
-                    jobs.append(subprocess.Popen(
+                    subprocess.run(
                         [CHROME, "--headless=new", "--disable-gpu",
+                         "--no-sandbox", "--disable-dev-shm-usage",
                          f"--user-data-dir={tmp}/profile{i}",
                          "--virtual-time-budget=4000",
                          "--no-pdf-header-footer",
                          f"--print-to-pdf={tmp}/{i}.pdf",
                          f"http://127.0.0.1:{server.server_port}/?{view}"],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-                for job in jobs:
-                    job.wait(timeout=45)
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        timeout=60, check=True)
             finally:
-                for job in jobs:
-                    if job.poll() is None:
-                        job.kill()
-                        job.wait()
                 server.shutdown()
                 server.server_close()
             for i, view in enumerate(views):

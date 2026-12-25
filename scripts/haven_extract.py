@@ -30,19 +30,26 @@ from probe_first_shot import (classify_circuit, evenly_spaced,  # noqa: E402
 from classify import classify_next_move  # noqa: E402
 
 
-def haven_series_ids(data_root):
-    """series_id -> set of circuits, for valid Haven games."""
+def map_series_ids(data_root, map_name="haven"):
+    """Series ids containing a valid game on map_name."""
     games = list(csv.DictReader(
         open(data_root / "meta" / "games.csv", encoding="utf-8")))
     return {g["series_id"] for g in games
             if g["title"] == "val" and g["session_valid"] == "True"
-            and g["map"].lower() == "haven"}
+            and g["map"].lower() == map_name.lower()}
 
 
-def select_rows(data_root, gc_limit):
+def haven_series_ids(data_root):
+    return map_series_ids(data_root, "haven")
+
+
+def select_rows(data_root, gc_limit, map_name="haven"):
+    """All VCT series with a valid game on the map, an evenly
+    spaced Game Changers set, and every Cloud9 series on the map.
+    Same recipe for Haven (131 series) and Ascent (113 series)."""
     rows = list(csv.DictReader(
         open(data_root / "val" / "series.csv", encoding="utf-8")))
-    haven = haven_series_ids(data_root)
+    haven = map_series_ids(data_root, map_name)
     by_circuit = collections.defaultdict(list)
     cloud9 = []
     for row in sorted(rows, key=lambda r: r["scheduled_start"]):

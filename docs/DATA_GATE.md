@@ -264,3 +264,37 @@ rendered as ring), B Back/C Cubby label fix with regression test
 (22 tests), VCT/GC slices and player badges, height above
 standing origin, Play/Reset -4s..+8s aggregate clock, legend,
 brief canvas snapshot, honest footer.
+
+## Ascent second map and agent slice, 25 December 2026
+
+Alex approved both expansions, narrow-deep preserved: same one
+Operator first-contact question, no extra tabs. Ascent corpus:
+184 valid games/series, VCT 32, Game Changers 152, Cloud9 4 series.
+Same selection recipe as Haven: all VCT, evenly spaced 80 GC,
+every Cloud9 series = 113 series. Swapped-UV calibration for
+Ascent was already verified in the 24 December scan (bomb plants
+inside [0,1]; direct projection failed). Ascent callouts: 22
+public anchors, sectors A/B/Mid plus spawns, nearest-anchor
+labelling unchanged.
+
+Ascent pack (`web/public/ascent_pack.json`, aggregate only):
+113 series, 113 Ascent games, 2,242 rounds, 869 Operator-holder
+rounds, 481 contacts (VCT 163, Game Changers 318), 447 lethal
+(VCT 154, GC 293), defender 390 / attacker 91. Baseline outcomes:
+reposition 234, re-peek 33, hold 56, die 51, rotate 62,
+unknown 45 of 481. Top anchors B Main 76, A Rafters 66,
+B Site 55, Mid Market 45. Players with at least 5 contacts: 36;
+top StarBound (Wadada) 25, Jazzyk1ns 15, yay 14, BABYBAY 14.
+
+Agent slice (View selector, both maps, agents with at least 10
+contacts): Haven Jett 120, Neon 100, Yoru 59, Chamber 54,
+Omen 28, Sova 16, Waylay 15. Ascent Jett 240, Yoru 88,
+Chamber 78, Waylay 28, Vyse 12; Neon has only 3 Ascent contacts
+and gets no Ascent profile. Agent profiles group many players
+and both circuits: agent tendency, not one opponent.
+
+Limits: outcome thresholds were calibrated on Haven contacts
+and applied unchanged to Ascent. Ascent sensitivity and holdout
+have not been run; validation claims remain Haven only. No raw
+GRID data in either pack; n<3 timings/markers/beats suppressed,
+unknown explicit, historical tendency wording unchanged.
