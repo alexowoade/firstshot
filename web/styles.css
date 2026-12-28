@@ -180,6 +180,10 @@ body{font-variant-numeric:tabular-nums}
 }
 @media screen{select{font-size:17px;padding:8px 10px}}
 
-@media screen{#scene-3d{width:100%;height:640px;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#05070a}}
+@media screen{#scene-3d{width:100%;height:2400px;border:1px solid var(--line);border-radius:6px;background:#05070a}}
 @media print{#scene-3d{display:none}}
 [hidden]{display:none!important}
+body:has(#scene-3d:not([hidden])) main{grid-template-columns:1fr}
+body:has(#scene-3d:not([hidden])) .map-panel{width:100%}
+body:has(#scene-3d:not([hidden])) .map-panel{grid-template-columns:minmax(0,1fr)}
+body:has(#scene-3d:not([hidden])) .map-stage{grid-column:1/-1;width:100%}
