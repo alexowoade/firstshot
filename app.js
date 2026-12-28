@@ -565,7 +565,7 @@ function render() {
   document.querySelector(".legend").hidden = tilted;
   if (tilted) {
     const scene = pack.map === "Ascent" ? "ascent" : "haven";
-    const src = `3d-prototype.html?scene=${scene}&embed=1`;
+    const src = `3d-prototype.html?scene=${scene}`;
     if (!scene3d.src.endsWith(src)) scene3d.src = src;
   } else {
     try { drawCanvas(profile); } catch (err) {
