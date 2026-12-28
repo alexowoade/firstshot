@@ -302,21 +302,54 @@ function drawTilted(ctx, W, H, profile) {
   const rep = currentReplay(profile);
   if (rep && clockT >= 0) for (const [bi, b] of rep.branches.entries()) {
     const prog = (b.median_first_move_s==null||b.median_end_s==null) ? 1 : Math.max(0, Math.min(1,(clockT-b.median_first_move_s)/Math.max(0.5,b.median_end_s-b.median_first_move_s)));
+    const color = BRANCH_COLORS[b.outcome] || "#fff";
+    // Honest 3D: arc height encodes the real branch count.
+    // Height is a data scale, not player height or a wall.
+    const arcH = Math.min(26, 5 + Math.sqrt(b.count) * 3.5);
     const [x1, y1] = project3d(rep.u, rep.v, 0, W, H);
-    const [x2, y2] = project3d(
-      rep.u + (b.end_u - rep.u) * prog,
-      rep.v + (b.end_v - rep.v) * prog, 0, W, H);
-    ctx.strokeStyle = BRANCH_COLORS[b.outcome] || "#fff";
-    ctx.lineWidth = 2.5 + Math.min(4, b.count / 4); ctx.setLineDash([8, 6]);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3 + Math.min(5, b.count / 3);
+    ctx.lineCap = "round";
+    ctx.shadowColor = color; ctx.shadowBlur = 8;
     ctx.beginPath();
-    const r = 22 + bi * 12; // one ring per branch, flattened by the tilt
-    if (b.same_zone) ctx.ellipse(x1, y1, r, r * Math.cos(0.62), 0, 0, Math.PI * 2 * Math.max(prog, .05));
-    else { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
-    ctx.stroke(); ctx.setLineDash([]);
+    if (b.same_zone) {
+      const r = 22 + bi * 12;
+      const [cx, cy] = project3d(rep.u, rep.v, arcH * 0.45, W, H);
+      ctx.ellipse(cx, cy, r, r * Math.cos(0.62), 0,
+        -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(prog, .05));
+      ctx.stroke();
+      ctx.setLineDash([3, 5]); ctx.lineWidth = 1.5; ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(cx, cy); ctx.stroke();
+      if (prog >= 1) countBadge(ctx, cx, cy - r * Math.cos(0.62) - 14,
+        b.count, color);
+    } else {
+      let dot = null;
+      for (let i = 0; i <= 24; i++) {
+        const t = (i / 24) * prog;
+        const u = rep.u + (b.end_u - rep.u) * t;
+        const v = rep.v + (b.end_v - rep.v) * t;
+        const h = Math.sin(Math.PI * t) * arcH;
+        const [x, y] = project3d(u, v, h, W, H);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        dot = [x, y];
+      }
+      ctx.stroke();
+      if (dot) {
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(dot[0], dot[1], 5, 0, Math.PI * 2);
+        ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+      }
+      if (prog >= 1) {
+        const [ex, ey] = project3d(b.end_u, b.end_v, 0, W, H);
+        countBadge(ctx, ex, ey - 18, b.count, color);
+      }
+    }
+    ctx.restore();
   }
   ctx.font = "700 18px system-ui"; ctx.fillStyle = "rgba(255,255,255,.85)";
   if (rep && clockT >= 0) drawContact(ctx, ...project3d(rep.u, rep.v, 0, W, H));
-  ctx.fillText("flat plane z=0 · grey = transitions from all anchors", 14, H - 14);
+  ctx.fillText("flat plane z=0 · arc height = branch count · cast height = real metres", 14, H - 14);
 }
 
 const BRANCH_COLORS = { fall_back:"#2dd4bf", "re-peek":"#fbbf24", hold:"#e8ecf3",
@@ -525,9 +558,15 @@ function render() {
         `${u.ability} ${u.median_dt_s}s (n=${u.n})`).join("; ")}</p>` : "")
     : "";
   const canvas = document.getElementById("haven-canvas");
+  const scene3d = document.getElementById("scene-3d");
+  canvas.hidden = tilted;
+  scene3d.hidden = !tilted;
+  document.querySelector(".replay-bar").hidden = tilted;
+  document.querySelector(".legend").hidden = tilted;
   if (tilted) {
-    drawTilted(canvas.getContext("2d"), canvas.width, canvas.height,
-      profile);
+    const scene = pack.map === "Ascent" ? "ascent" : "haven";
+    const src = `3d-prototype.html?scene=${scene}&embed=1`;
+    if (!scene3d.src.endsWith(src)) scene3d.src = src;
   } else {
     try { drawCanvas(profile); } catch (err) {
       const ctx = canvas.getContext("2d");
@@ -628,16 +667,19 @@ async function init() {
     clearInterval(playTimer); playTimer = null;
     document.getElementById("play").textContent = "Play";
     setClock(8);
+    tilted = false;
+    document.getElementById("toggle-tilt").textContent = "2D | 3D";
+    render();
     const canvas = document.getElementById("haven-canvas");
     document.getElementById("brief-map-img").src =
       canvas.toDataURL("image/png");
     document.getElementById("brief-map-caption").textContent =
-      `${tilted ? "Tilted tactical plane" : `Calibrated ${pack.map} Canvas`}, snapshot at print time.`;
+      `Calibrated ${pack.map} Canvas, snapshot at print time.`;
     window.print();
   });
   document.getElementById("toggle-tilt").addEventListener("click", (e) => {
     tilted = !tilted;
-    e.target.textContent = tilted ? "Tilted | 2D" : "2D | Tilted";
+    e.target.textContent = tilted ? "3D | 2D" : "2D | 3D";
     render();
   });
   const clock = document.getElementById("clock");

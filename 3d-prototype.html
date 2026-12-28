@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Shot · 3D data sculpture (prototype)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 fill=%27%23ff4655%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 font-family=%27Arial%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27white%27%3EF%3C/text%3E%3C/svg%3E">
+<!--
+  Standalone prototype. Reads only the aggregate packs in public/.
+  No dependencies: own perspective projection on a 2D canvas.
+  Encodings (see caption): minimap plane at z=0; branch arc and pillar
+  height = branch round count; cast height = real metres above
+  standing height at the cast's nearest callout anchor, at map scale.
+-->
+<style>
+:root{
+  --bg:#04060c; --panel:#0a1224; --panel2:#0d1730; --line:#1d2a4b; --line2:#2c3d68;
+  --ink:#eef2fa; --muted:#94a4c6; --dim:#6b7ba0;
+  --red:#ff4655; --teal:#2dd4bf; --amber:#fbbf24; --die:#fb923c;
+  --hold:#e8ecf3; --rotate:#818cf8; --ally:#38bdf8; --enemy:#f472b6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1400px 700px at 25% -15%,#11243f 0,#060a14 55%,#04060c 100%) fixed;
+  color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.app{max-width:1720px;margin:0 auto;padding:14px 18px 26px;display:flex;flex-direction:column;gap:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* Header */
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;border:1px solid var(--line2);border-radius:4px;overflow:hidden;
+  font:800 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}
+.brand b{background:var(--red);color:#fff;padding:9px 12px}
+.brand span{background:#0b1430;color:#c9d5ee;padding:9px 12px}
+.title h1{margin:0;font-size:21px;font-weight:780;letter-spacing:-.01em}
+.title p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.scenes{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.scenes .lbl{color:var(--dim);font:700 11px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+.scenes button{background:#0b1430;border:1px solid var(--line2);border-radius:4px;padding:9px 14px;font-weight:700}
+.scenes button:hover{border-color:var(--teal)}
+.scenes button[aria-pressed="true"]{background:#eef2fa;color:#060a14;border-color:#fff}
+.scenes button kbd{font:600 10px ui-monospace,monospace;opacity:.6;margin-left:6px}
+.notlive{font:700 11px/1 ui-monospace,monospace;letter-spacing:.12em;color:#a9b8d8;
+  border:1px dashed #3a4b78;padding:8px 10px;border-radius:4px;text-transform:uppercase}
+
+/* Stage + side */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
+.stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  background:#03050a;height:min(74vh,820px);min-height:520px}
+#scene{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#scene.dragging{cursor:grabbing}
+.hud{position:absolute;left:14px;top:12px;pointer-events:none;max-width:60%}
+.hud .k{font:800 12px/1 ui-monospace,monospace;letter-spacing:.18em;color:var(--red);text-transform:uppercase}
+.hud .h{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:6px;
+  text-shadow:0 2px 14px #000}
+.hud .s{color:#c9d5ee;font-size:14px;margin-top:4px;text-shadow:0 1px 8px #000}
+.clock{position:absolute;right:14px;top:12px;text-align:right;pointer-events:none}
+.clock .t{font:800 34px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.02em;text-shadow:0 2px 14px #000}
+.clock .p{display:inline-block;margin-top:8px;padding:5px 9px;border-radius:3px;
+  font:700 11px/1 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;
+  background:#16213f;color:#c9d5ee;border:1px solid var(--line2)}
+.clock .p.contact{background:#fff;color:#060a14;border-color:#fff}
+.view-hint{position:absolute;right:14px;bottom:10px;color:var(--dim);font-size:12px;pointer-events:none;text-shadow:0 1px 6px #000}
+.view-btn{position:absolute;left:14px;bottom:10px;background:rgba(10,18,36,.85);border:1px solid var(--line2);
+  border-radius:4px;padding:5px 10px;font-size:12px;font-weight:700}
+.err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;background:#04060cee}
+.err.show{display:grid}
+.err code{background:#0d1730;border:1px solid var(--line2);padding:3px 7px;border-radius:4px}
+
+.side{display:flex;flex-direction:column;gap:12px;min-width:0;height:min(74vh,820px);min-height:520px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card h2{margin:0 0 8px;font:800 11px/1 ui-monospace,monospace;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stats div{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:7px 8px}
+.stats b{display:block;font:800 20px/1.1 ui-monospace,monospace}
+.stats span{font-size:11.5px;color:var(--muted)}
+.def{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.branches{overflow:auto;flex:1;min-height:0}
+.br{display:grid;grid-template-columns:6px 1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);opacity:.55;transition:opacity .25s}
+.br:first-of-type{border-top:0}
+.br.on{opacity:1}
+.br i{grid-row:1/4;border-radius:3px}
+.br .o{font-weight:780}
+.br .o em{font-style:normal;font-weight:500;color:var(--muted)}
+.br .n{font:800 18px/1 ui-monospace,monospace;align-self:center;grid-row:1/3}
+.br .m{grid-column:2/4;font-size:12.5px;color:var(--muted)}
+.rest{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line2);padding-top:8px;margin-top:4px}
+.casts{font-size:12.5px;width:100%;border-collapse:collapse}
+.casts td{padding:3px 4px;border-top:1px solid var(--line);opacity:.45;transition:opacity .25s;white-space:nowrap}
+.casts tr.on td{opacity:1}
+.casts td.num{text-align:right;font-family:ui-monospace,monospace}
+.casts .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.cast-wrap{max-height:210px;overflow:auto}
+
+/* Transport */
+.transport{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.transport button{background:transparent;border:1px solid var(--line2);border-radius:4px;padding:8px 14px;font-weight:800;min-width:92px}
+.transport button.primary{background:var(--red);border-color:var(--red);color:#fff}
+.track{position:relative;height:46px;margin:0 14px;cursor:pointer;touch-action:none;user-select:none}
+.track .rail{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:#16213f}
+.track .fill{position:absolute;left:0;top:19px;height:6px;border-radius:3px;background:linear-gradient(90deg,#3a4b78,#eef2fa)}
+.track .zero{position:absolute;top:8px;width:2px;height:28px;background:#fff;margin-left:-1px;box-shadow:0 0 8px #fff}
+.track .head{position:absolute;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid #060a14;box-shadow:0 0 0 1px #fff}
+.track .tick{position:absolute;width:3px;height:8px;margin-left:-1.5px;border-radius:1px}
+.track .tick.up{top:9px}.track .tick.dn{top:27px}
+.track .lab{position:absolute;top:34px;font:600 10.5px/1 ui-monospace,monospace;color:var(--dim);transform:translateX(-50%)}
+
+/* Caption + legend */
+.caption{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}
+.caption .card p{margin:0;font-size:14.5px;line-height:1.5;color:#d7e0f2}
+.caption .card p b{color:#fff}
+.caption .big{font-size:16px !important}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:#c9d5ee}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:20px;height:4px;border-radius:2px}
+.legend i.cross{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:transparent;position:relative}
+details{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;color:#c9d5ee}
+details ul{margin:6px 0 0;padding-left:18px}
+footer{color:var(--dim);font-size:12px}
+@media (max-width:1100px){.main{grid-template-columns:1fr}.side{height:auto}.caption{grid-template-columns:1fr}}
+body.embed .bar,body.embed .side,body.embed .caption,body.embed footer{display:none}
+body.embed .app{padding:0;max-width:none}
+body.embed .main{grid-template-columns:1fr}
+body.embed .stage{height:560px;min-height:560px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand"><b>First Shot</b><span>3D prototype</span></div>
+    <div class="title">
+      <h1>What the Operator does after first contact</h1>
+      <p>A data sculpture of aggregate pro rounds. Every height on screen is a real count or a real measured cast height.</p>
+    </div>
+    <div class="scenes" role="group" aria-label="Scene">
+      <span class="lbl">Scene</span>
+      <button type="button" data-scene="haven" aria-pressed="false">Haven C Site<kbd>1</kbd></button>
+      <button type="button" data-scene="ascent" aria-pressed="false">Ascent B Main<kbd>2</kbd></button>
+      <span class="notlive" title="Built from historical aggregate packs">Historical aggregate · not live</span>
+    </div>
+  </header>
+
+  <section class="main">
+    <div class="stage">
+      <canvas id="scene" aria-label="Tilted minimap with first-contact branch arcs and cast rays"></canvas>
+      <div class="hud" aria-live="polite">
+        <div class="k" id="hud-k">Haven · baseline</div>
+        <div class="h" id="hud-h">C Site</div>
+        <div class="s" id="hud-s"></div>
+      </div>
+      <div class="clock"><div class="t" id="clock-t">T −4.0 s</div><div class="p" id="clock-p">Before contact</div></div>
+      <button type="button" class="view-btn" id="reset-view">Reset view</button>
+      <div class="view-hint">Drag to orbit · Shift-drag to pan · Scroll to zoom</div>
+      <div class="err" id="err"><div>
+        <h2 style="margin:0 0 8px">Could not load the data pack</h2>
+        <p>Browsers block <code>fetch</code> from <code>file://</code>. Serve the folder instead:</p>
+        <p><code>cd web &amp;&amp; python3 -m http.server 8000</code></p>
+        <p>then open <code>http://localhost:8000/3d-prototype.html</code></p>
+        <p id="err-detail" style="color:var(--dim)"></p>
+      </div></div>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <h2>Contacts at this anchor</h2>
+        <div class="stats" id="stats"></div>
+        <p class="def" id="def"></p>
+      </div>
+      <div class="card branches">
+        <h2>Next decision · branches drawn</h2>
+        <div id="branch-list"></div>
+      </div>
+      <div class="card">
+        <h2>Utility casts around contact</h2>
+        <div class="cast-wrap"><table class="casts" id="cast-list"></table></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="transport" aria-label="Playback">
+    <button type="button" class="primary" id="play">Play</button>
+    <button type="button" id="restart">−4 s</button>
+    <div class="track" id="track" role="slider" tabindex="0" aria-label="Time relative to first contact"
+         aria-valuemin="-4" aria-valuemax="8" aria-valuenow="-4">
+      <div class="rail"></div><div class="fill" id="fill"></div>
+      <div id="ticks"></div>
+      <div class="zero" id="zero"></div>
+      <div class="head" id="head"></div>
+    </div>
+  </section>
+
+  <section class="caption">
+    <div class="card">
+      <h2>How to read the heights</h2>
+      <p class="big"><b>Arc height = count.</b> Each arc rises in proportion to the number of rounds that took that branch (the ruler at the contact point is in rounds, not metres). Arcs that loop back stayed in the same callout. A pillar marks rounds that ended at a new callout.</p>
+    </div>
+    <div class="card">
+      <h2>Cast height</h2>
+      <p><b>Cast height = real metres.</b> A cast ray sits at the median measured height of that cast above standing height at its nearest callout anchor, drawn at true map scale. Rays are 5 m direction stubs, shown only where cast direction was consistent.</p>
+    </div>
+    <div class="card">
+      <h2>What is not here</h2>
+      <p>The map is a flat minimap at z = 0. No walls, floors, player height or line of sight are modelled. Timings are per-branch medians, not one replayed round. Aggregate counts only, no raw GRID data.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="legend">
+      <span><i class="cross"></i>First contact</span>
+      <span><i style="background:var(--teal)"></i>Reposition</span>
+      <span><i style="background:var(--amber)"></i>Re-peek</span>
+      <span><i style="background:var(--hold)"></i>Hold</span>
+      <span><i style="background:var(--rotate)"></i>Rotate</span>
+      <span><i style="background:var(--die)"></i>Die</span>
+      <span><i style="background:var(--ally)"></i>Cast by the Operator's team</span>
+      <span><i style="background:var(--enemy)"></i>Cast by the opposing team</span>
+      <span style="color:var(--dim)">Keys: Space play · R restart · ←/→ 0.2 s · 1/2 scene · 0 reset view</span>
+    </div>
+    <details style="margin-top:10px"><summary>Honest limits from the data pack</summary><ul id="limits"></ul></details>
+  </section>
+
+  <footer>Map images and callouts from valorant-api.com. First Shot was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</footer>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- config
+// metresPerUV: valorant-api map xMultiplier is UV per game unit (cm).
+// Haven 7.5e-5 -> 1 UV = 133.3 m. Ascent 7e-5 -> 1 UV = 142.9 m.
+const SCENES = {
+  haven:  { id: "haven",  map: "Haven",  anchor: "C Site", pack: "public/haven_pack.json",
+            image: "public/haven.png",  metresPerUV: 1 / 7.5e-5 / 100, yaw: -0.42 },
+  ascent: { id: "ascent", map: "Ascent", anchor: "B Main", pack: "public/ascent_pack.json",
+            image: "public/ascent.png", metresPerUV: 1 / 7e-5 / 100, yaw: 0.38 },
+};
+const T_MIN = -4, T_MAX = 8;
+// Count encoding: scene height per round. Same constant for both maps so
+// arcs compare across scenes. Read with the in-scene "rounds" ruler.
+const ROUND_H = 1.1;
+const COLORS = { fall_back: "#2dd4bf", "re-peek": "#fbbf24", hold: "#e8ecf3",
+  rotate: "#818cf8", die: "#fb923c" };
+const LABELS = { fall_back: "Reposition", "re-peek": "Re-peek", hold: "Hold",
+  rotate: "Rotate", die: "Die" };
+const SIDE = { ally: { name: "Operator's team", color: "#38bdf8" },
+  enemy: { name: "Opposing team", color: "#f472b6" } };
+const SHORT = { "Defender Side Spawn": "Defender Spawn", "Attacker Side Spawn": "Attacker Spawn" };
+const FONT = "Inter, system-ui, -apple-system, Segoe UI, sans-serif";
+
+// ---------------------------------------------------------------- state
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+const planeCanvas = document.createElement("canvas");
+const pctx = planeCanvas.getContext("2d");
+const cache = {};          // packs and images by scene id
+const state = {
+  scene: null, S: 133, t: T_MIN, playing: false, last: 0,
+  cam: { yaw: 0, pitch: 0.82, dist: 120, target: [0, 0, 0] }, home: null,
+  dirty: true, planeKey: "", W: 0, H: 0, dpr: 1, model: null, loadToken: 0,
+};
+
+// ---------------------------------------------------------------- helpers
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const angDist = (a, b) => { const d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
+const pretty = s => s.split(/[-\s]/).map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(" ");
+const short = c => SHORT[c] || c;
+const fmtT = t => `${t < 0 ? "−" : t > 0 ? "+" : ""}${Math.abs(t).toFixed(1)} s`;
+const fmtH = h => h == null ? "height n/a" : `${h > 0 ? "+" : h < 0 ? "−" : ""}${Math.abs(h).toFixed(h !== 0 && Math.abs(h) < 0.1 ? 2 : 1)} m`;
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------------------------------------------------------------- camera
+// Orbit camera around a target. World: X = map u, Y = map v (down the
+// minimap), Z = up, all in metres. The minimap lies on Z = 0.
+function camera() {
+  const { yaw, pitch, dist, target } = state.cam;
+  const cp = Math.cos(pitch);
+  const eye = [target[0] + dist * cp * Math.sin(yaw), target[1] + dist * cp * Math.cos(yaw),
+               target[2] + dist * Math.sin(pitch)];
+  const f = norm(sub(target, eye));
+  const r = norm(cross([0, 0, 1], f));
+  const u = cross(f, r);
+  const focal = state.H / (2 * Math.tan((42 * Math.PI / 180) / 2));
+  return { eye, f, r, u, focal, cx: state.W / 2, cy: state.H / 2 };
+}
+function project(c, p) {
+  const d = sub(p, c.eye);
+  const zc = dot(d, c.f);
+  if (zc < 1) return null;
+  const s = c.focal / zc;
+  return { x: c.cx + dot(d, c.r) * s, y: c.cy - dot(d, c.u) * s, z: zc, s };
+}
+const world = (u, v, z = 0) => [(u - 0.5) * state.S, (v - 0.5) * state.S, z];
+
+// ---------------------------------------------------------------- model
+function buildModel(pack, cfg) {
+  const rep = (pack.baseline.anchor_replays || []).find(r => r.anchor_callout === cfg.anchor);
+  if (!rep) throw new Error(`No anchor replay for ${cfg.anchor} in ${cfg.pack}`);
+  const S = cfg.metresPerUV;
+  const A = [(rep.u - 0.5) * S, (rep.v - 0.5) * S, 0];
+  const callouts = pack.callouts;
+  const maxCount = Math.max(1, ...rep.branches.map(b => b.count));
+
+  // Petal directions for same-callout branches: pure layout (they never
+  // leave the callout), spread away from the real cross-callout arcs.
+  const used = rep.branches.filter(b => !b.same_zone)
+    .map(b => Math.atan2(b.end_v - rep.v, b.end_u - rep.u));
+  const pref = Math.PI / 2 + cfg.yaw; // toward the default camera side
+  const stackAt = {};
+  const branches = rep.branches.map((b, i) => {
+    const color = COLORS[b.outcome] || "#ffffff";
+    const H = b.count * ROUND_H;
+    const start = b.median_first_move_s ?? 0;
+    const end = b.median_end_s ?? b.median_death_s ?? b.median_second_contact_s ?? null;
+    const timing = { start: end == null ? 0 : Math.min(start, end), end, suppressed: end == null };
+    let curve, apexS = 0.5, dest = null, base = 0;
+    if (b.same_zone) {
+      let best = 0, bestScore = -1;
+      for (let k = 0; k < 72; k++) {
+        const a = k * Math.PI / 36;
+        let d = Math.PI;
+        for (const o of used) d = Math.min(d, angDist(a, o));
+        const score = Math.min(d, 1.05) - 0.08 * angDist(a, pref) / Math.PI;
+        if (score > bestScore) { bestScore = score; best = a; }
+      }
+      used.push(best);
+      const rho = 0.06 * S, w = 0.028 * S;
+      const dx = Math.cos(best), dy = Math.sin(best);
+      curve = s => {
+        const out = rho * Math.sin(Math.PI * s), side = w * Math.sin(2 * Math.PI * s);
+        return [A[0] + dx * out - dy * side, A[1] + dy * out + dx * side, H * Math.sin(Math.PI * s)];
+      };
+    } else {
+      const B = [(b.end_u - 0.5) * S, (b.end_v - 0.5) * S, 0];
+      curve = s => [A[0] + (B[0] - A[0]) * s, A[1] + (B[1] - A[1]) * s, 4 * H * s * (1 - s)];
+      const key = b.next_callout;
+      base = stackAt[key] || 0;
+      stackAt[key] = base + H;
+      dest = { B, base };
+    }
+    return { b, i, color, H, timing, curve, apexS, dest,
+             label: LABELS[b.outcome] || b.outcome };
+  });
+
+  const beats = (rep.utility_beats || []).map(x => {
+    const h = x.height_above_standing_m;
+    const z = h ?? 0;
+    return { x, h, side: SIDE[x.side] || SIDE.enemy, dt: x.median_dt_s,
+      ground: [(x.u - 0.5) * S, (x.v - 0.5) * S, 0],
+      p0: [(x.u - 0.5) * S, (x.v - 0.5) * S, z],
+      p1: x.u2 != null ? [(x.u2 - 0.5) * S, (x.v2 - 0.5) * S, z] : null };
+  });
+
+  const shownKnown = rep.branches.reduce((n, b) => n + b.count, 0);
+  const lastEnd = Math.max(0.8, ...branches.map(x => x.timing.end ?? 0), ...beats.map(x => x.dt ?? -99));
+  const focus = new Set([rep.anchor_callout, ...rep.branches.map(b => b.next_callout),
+    ...(rep.utility_beats || []).map(x => x.callout)]);
+  return { rep, A, S, callouts, branches, beats, maxCount, shownKnown, lastEnd, focus };
+}
+
+function homeCamera(m, cfg) {
+  // Frame the anchor and every branch end, plus arc apexes.
+  const pts = [m.A];
+  for (const br of m.branches) { pts.push(br.curve(1)); pts.push(br.curve(0.5)); }
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const span = Math.max(x1 - x0, y1 - y0, 0.2 * m.S);
+  return { yaw: cfg.yaw, pitch: 0.80,
+    dist: clamp(span * 1.25 + 0.2 * m.S, 0.42 * m.S, 1.1 * m.S),
+    target: [(x0 + x1) / 2, (y0 + y1) / 2, m.maxCount * ROUND_H * 0.3] };
+}
+
+// ---------------------------------------------------------------- plane
+// Perspective-correct-enough texture: subdivide the minimap into a grid
+// of triangles and draw each with its own affine transform.
+function renderPlane(c, img) {
+  const key = [state.W, state.H, state.dpr, state.cam.yaw, state.cam.pitch, state.cam.dist,
+    ...state.cam.target, state.scene].join("|");
+  if (key === state.planeKey) return;
+  state.planeKey = key;
+  const dpr = state.dpr;
+  planeCanvas.width = Math.round(state.W * dpr); planeCanvas.height = Math.round(state.H * dpr);
+  pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  pctx.clearRect(0, 0, state.W, state.H);
+  const N = 18, iw = img.naturalWidth, ih = img.naturalHeight;
+  const grid = [];
+  for (let j = 0; j <= N; j++) { grid.push([]);
+    for (let i = 0; i <= N; i++) grid[j].push(project(c, world(i / N, j / N, 0))); }
+  pctx.imageSmoothingQuality = "high";
+  const tri = (p0, p1, p2, t0, t1, t2) => {
+    if (!p0 || !p1 || !p2) return;
+    const mx = (p0.x + p1.x + p2.x) / 3, my = (p0.y + p1.y + p2.y) / 3;
+    const grow = p => { const dx = p.x - mx, dy = p.y - my, l = Math.hypot(dx, dy) || 1;
+      return [p.x + dx / l * 0.7, p.y + dy / l * 0.7]; };
+    const q0 = grow(p0), q1 = grow(p1), q2 = grow(p2);
+    const du1 = t1[0] - t0[0], dv1 = t1[1] - t0[1], du2 = t2[0] - t0[0], dv2 = t2[1] - t0[1];
+    const det = du1 * dv2 - du2 * dv1;
+    if (!det) return;
+    const dx1 = p1.x - p0.x, dy1 = p1.y - p0.y, dx2 = p2.x - p0.x, dy2 = p2.y - p0.y;
+    const a = (dx1 * dv2 - dx2 * dv1) / det, b = (dy1 * dv2 - dy2 * dv1) / det;
+    const cc = (dx2 * du1 - dx1 * du2) / det, d = (dy2 * du1 - dy1 * du2) / det;
+    const e = p0.x - a * t0[0] - cc * t0[1], f = p0.y - b * t0[0] - d * t0[1];
+    pctx.save();
+    pctx.beginPath(); pctx.moveTo(...q0); pctx.lineTo(...q1); pctx.lineTo(...q2); pctx.closePath(); pctx.clip();
+    pctx.transform(a, b, cc, d, e, f);
+    pctx.drawImage(img, 0, 0);
+    pctx.restore();
+  };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const t00 = [i / N * iw, j / N * ih], t10 = [(i + 1) / N * iw, j / N * ih];
+    const t01 = [i / N * iw, (j + 1) / N * ih], t11 = [(i + 1) / N * iw, (j + 1) / N * ih];
+    tri(grid[j][i], grid[j][i + 1], grid[j + 1][i], t00, t10, t01);
+    tri(grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i], t10, t11, t01);
+  }
+  // Darken the map so data reads first; outline the plane edge.
+  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => project(c, world(u, v, 0)));
+  if (corners.every(Boolean)) {
+    pctx.beginPath(); corners.forEach((p, k) => k ? pctx.lineTo(p.x, p.y) : pctx.moveTo(p.x, p.y)); pctx.closePath();
+    pctx.fillStyle = "rgba(4,8,18,.42)"; pctx.fill();
+    pctx.strokeStyle = "rgba(120,150,220,.35)"; pctx.lineWidth = 1.2; pctx.stroke();
+    pctx.font = `700 11px ${FONT}`; pctx.fillStyle = "rgba(160,180,225,.7)";
+    // Label the most visible plane corner inside the viewport.
+    const p = corners.filter(q => q.x > 10 && q.x < state.W - 160 && q.y > 40 && q.y < state.H - 20)
+      .sort((a, b) => b.y - a.y)[0];
+    if (p) pctx.fillText("minimap plane · z = 0", p.x + 8, p.y - 8);
+  }
+}
+
+// ---------------------------------------------------------------- drawing
+function line3(c, pts, opts) {
+  ctx.beginPath();
+  let started = false;
+  for (const p of pts) {
+    const q = project(c, p);
+    if (!q) { started = false; continue; }
+    if (!started) { ctx.moveTo(q.x, q.y); started = true; } else ctx.lineTo(q.x, q.y);
+  }
+  ctx.strokeStyle = opts.color; ctx.lineWidth = opts.width; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.setLineDash(opts.dash || []);
+  ctx.shadowColor = opts.glow || "transparent"; ctx.shadowBlur = opts.glow ? (opts.blur || 12) : 0;
+  ctx.globalAlpha = opts.alpha ?? 1;
+  ctx.stroke();
+  ctx.setLineDash([]); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+}
+function circle3(c, center, r, n = 48) {
+  const pts = [];
+  for (let k = 0; k <= n; k++) { const a = k / n * Math.PI * 2;
+    pts.push([center[0] + r * Math.cos(a), center[1] + r * Math.sin(a), center[2]]); }
+  return pts;
+}
+function dot2(q, r, fill, stroke) {
+  ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+}
+
+function drawContact(c, m, t) {
+  const A = m.A;
+  if (t < 0) {
+    line3(c, circle3(c, A, 3.2), { color: "rgba(255,255,255,.55)", width: 1.5, dash: [4, 5] });
+    return;
+  }
+  const pulse = t < 1.4 ? 1 - t / 1.4 : 0;
+  if (pulse > 0) {
+    line3(c, circle3(c, A, 3 + 16 * (1 - pulse)), { color: `rgba(255,255,255,${0.8 * pulse})`, width: 3 });
+    line3(c, circle3(c, A, 2 + 9 * (1 - pulse)), { color: `rgba(255,70,85,${0.7 * pulse})`, width: 2 });
+  }
+  const glow = "rgba(255,255,255,.9)";
+  line3(c, circle3(c, A, 2.4), { color: "#fff", width: 3, glow, blur: 10 });
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+    line3(c, [[A[0] + dx * 1.1, A[1] + dy * 1.1, 0], [A[0] + dx * 4.4, A[1] + dy * 4.4, 0]],
+      { color: "#fff", width: 3, glow, blur: 10 });
+  const q = project(c, A);
+  if (q) dot2(q, 2.5, "#fff");
+}
+
+function drawRuler(c, m, t, reserved) {
+  // Count ruler: vertical axis at the contact point, ticks in rounds.
+  const top = Math.ceil(m.maxCount / 10) * 10;
+  const a = t < 0 ? 0.25 : 0.6;
+  line3(c, [m.A, [m.A[0], m.A[1], top * ROUND_H]], { color: `rgba(255,255,255,${a * 0.7})`, width: 1.2, dash: [2, 4] });
+  for (let n = 10; n <= top; n += 10) {
+    const q = project(c, [m.A[0], m.A[1], n * ROUND_H]);
+    if (!q) continue;
+    ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(q.x - 5, q.y); ctx.lineTo(q.x + 5, q.y); ctx.stroke();
+    ctx.font = `700 11px ${FONT}`; ctx.fillStyle = `rgba(220,230,250,${a + 0.2})`;
+    ctx.textAlign = "right";
+    const txt = n === top ? `${n} rounds` : String(n), tw = ctx.measureText(txt).width;
+    ctx.fillText(txt, q.x - 8, q.y + 4);
+    reserved.push({ x: q.x - 12 - tw, y: q.y - 9, w: tw + 18, h: 16, pri: 8 });
+    ctx.textAlign = "left";
+  }
+}
+
+function branchProgress(br, t) {
+  if (t < 0) return 0;
+  const { start, end, suppressed } = br.timing;
+  if (suppressed) return clamp(t / 0.6, 0, 1);
+  if (t < start) return 0;
+  return clamp((t - start) / Math.max(0.4, end - start), 0, 1);
+}
+
+function drawBranch(c, br, t, labels) {
+  const prog = branchProgress(br, t);
+  if (prog <= 0) return;
+  const e = ease(prog), steps = 64;
+  const pts = [], ground = [];
+  for (let k = 0; k <= steps; k++) {
+    const s = k / steps * e, p = br.curve(s);
+    pts.push(p); ground.push([p[0], p[1], 0]);
+  }
+  const width = 2.2 + 3.6 * Math.sqrt(br.b.count / state.model.maxCount);
+  line3(c, ground, { color: rgba(br.color, 0.28), width: 2 });
+  line3(c, pts, { color: br.color, width, glow: br.color, blur: 14,
+    dash: br.timing.suppressed ? [7, 6] : null, alpha: br.timing.suppressed ? 0.75 : 1 });
+  // Bright head while travelling.
+  if (prog < 1) { const q = project(c, br.curve(e)); if (q) { dot2(q, 5, "#fff"); dot2(q, 8, null, br.color); } }
+
+  if (br.dest && prog >= 1) {
+    // Pillar at the new callout: height = rounds that ended there.
+    const since = br.timing.suppressed ? t - 0.6 : t - br.timing.end;
+    const a = clamp(since / 0.35, 0, 1);
+    const B = br.dest.B, z0 = br.dest.base, z1 = z0 + br.H;
+    const q0 = project(c, [B[0], B[1], z0]), q1 = project(c, [B[0], B[1], z1]);
+    if (q0 && q1) {
+      const w = Math.max(5, q0.s * 1.6);
+      const g = ctx.createLinearGradient(q0.x, q0.y, q1.x, q1.y);
+      g.addColorStop(0, rgba(br.color, 0.25 * a)); g.addColorStop(1, rgba(br.color, 0.95 * a));
+      ctx.strokeStyle = g; ctx.lineWidth = w; ctx.lineCap = "butt";
+      ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
+      ctx.globalAlpha = a; dot2(q1, w * 0.55, "#fff"); ctx.globalAlpha = 1;
+      line3(c, circle3(c, [B[0], B[1], 0], 2.2), { color: br.color, width: 2, alpha: a });
+      labels.push({ x: q1.x, y: q1.y, pri: 9, badge: true, color: br.color, alpha: a,
+        strong: String(br.b.count), text: `${br.label} → ${short(br.b.next_callout)}`, prefer: ["above", "upper-right", "upper-left", "right", "left"] });
+    }
+  } else if (!br.dest && prog >= 1) {
+    const q = project(c, br.curve(0.5));
+    if (q) {
+      dot2(q, 4, "#fff");
+      const extra = br.b.outcome === "die" && br.b.median_death_s != null ? ` · dies ~${br.b.median_death_s} s` : "";
+      labels.push({ x: q.x, y: q.y, pri: 9, badge: true, color: br.color,
+        strong: String(br.b.count), text: `${br.label}${extra}`, prefer: ["above", "upper-right", "upper-left", "right", "left"] });
+    }
+  }
+  if (br.b.outcome === "die" && prog >= 1) {
+    // Die: mark the apex with an X, no implied position.
+    const q = project(c, br.curve(0.5));
+    if (q) { ctx.strokeStyle = COLORS.die; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(q.x - 6, q.y - 6); ctx.lineTo(q.x + 6, q.y + 6);
+      ctx.moveTo(q.x + 6, q.y - 6); ctx.lineTo(q.x - 6, q.y + 6); ctx.stroke(); }
+  }
+}
+
+function drawBeat(c, bt, t, labels) {
+  if (bt.dt != null && t < bt.dt) return;
+  const since = bt.dt == null ? 9 : t - bt.dt;
+  const a = clamp(since / 0.4, 0, 1);
+  const col = bt.side.color;
+  const g = project(c, bt.ground), q0 = project(c, bt.p0);
+  if (!g || !q0) return;
+  if (since < 0.9) {
+    const k = since / 0.9;
+    line3(c, circle3(c, bt.ground, 1 + 6 * k), { color: rgba(col, 0.8 * (1 - k)), width: 2 });
+  }
+  if (bt.h != null && Math.abs(bt.h) >= 0.05) {
+    // Stem: plane to measured cast height (real metres, map scale).
+    line3(c, [bt.ground, bt.p0], { color: `rgba(255,255,255,${0.6 * a})`, width: 1.4, dash: [3, 3] });
+    dot2(g, 2, rgba(col, 0.6 * a));
+  }
+  if (bt.p1) {
+    const q1 = project(c, bt.p1);
+    if (q1) {
+      const grad = ctx.createLinearGradient(q0.x, q0.y, q1.x, q1.y);
+      grad.addColorStop(0, rgba(col, a)); grad.addColorStop(1, rgba(col, 0.15 * a));
+      ctx.strokeStyle = grad; ctx.lineWidth = 3.2; ctx.lineCap = "round";
+      ctx.shadowColor = col; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
+      ctx.shadowBlur = 0;
+      const ang = Math.atan2(q1.y - q0.y, q1.x - q0.x);
+      ctx.fillStyle = rgba(col, 0.9 * a);
+      ctx.beginPath(); ctx.moveTo(q1.x, q1.y);
+      ctx.lineTo(q1.x - 9 * Math.cos(ang - 0.5), q1.y - 9 * Math.sin(ang - 0.5));
+      ctx.lineTo(q1.x - 9 * Math.cos(ang + 0.5), q1.y - 9 * Math.sin(ang + 0.5));
+      ctx.closePath(); ctx.fill();
+    }
+  } else {
+    ctx.globalAlpha = a; dot2(q0, 6, null, col); ctx.globalAlpha = 1;
+  }
+  ctx.globalAlpha = a; dot2(q0, 3.2, "#fff"); ctx.globalAlpha = 1;
+  const fresh = since < 2.2;
+  labels.push({ x: q0.x, y: q0.y, pri: fresh ? 6 : 4, color: col, alpha: fresh ? a : 0.8,
+    strong: pretty(bt.x.ability), text: fmtH(bt.h), small: true,
+    prefer: ["upper-right", "upper-left", "right", "left", "below"] });
+}
+
+// ---------------------------------------------------------------- labels
+function placeLabels(labels, reserved) {
+  const placed = reserved.slice();
+  labels.sort((a, b) => b.pri - a.pri);
+  for (const L of labels) {
+    const fs = L.badge ? 14 : L.small ? 12 : L.site ? 13 : 12;
+    const fStrong = `${L.badge ? 800 : 700} ${L.badge ? 15 : fs}px ${FONT}`;
+    const fText = `${L.badge ? 600 : 500} ${fs}px ${FONT}`;
+    ctx.font = fStrong; const ws = L.strong ? ctx.measureText(L.strong).width : 0;
+    ctx.font = fText; const wt = L.text ? ctx.measureText(L.text).width : 0;
+    const gapIn = L.strong && L.text ? 7 : 0;
+    const w = ws + wt + gapIn + (L.badge ? 20 : 14), h = L.badge ? 26 : 21;
+    const g = L.badge ? 12 : 9;
+    const spots = {
+      right: [L.x + g, L.y - h / 2], left: [L.x - g - w, L.y - h / 2],
+      above: [L.x - w / 2, L.y - g - h], below: [L.x - w / 2, L.y + g],
+      "upper-right": [L.x + g * 0.7, L.y - g * 0.7 - h], "upper-left": [L.x - g * 0.7 - w, L.y - g * 0.7 - h],
+      "lower-right": [L.x + g * 0.7, L.y + g * 0.7], "lower-left": [L.x - g * 0.7 - w, L.y + g * 0.7],
+      "far-above": [L.x - w / 2, L.y - g - h * 2.2], "far-right": [L.x + g * 3, L.y - h * 1.6],
+      "far-left": [L.x - g * 3 - w, L.y - h * 1.6],
+    };
+    const order = [...(L.prefer || ["right", "left", "above", "below"]),
+      ...Object.keys(spots).filter(k => !(L.prefer || []).includes(k))];
+    let best = null;
+    order.forEach((k, idx) => {
+      let [x, y] = spots[k];
+      const bx = clamp(x, 4, state.W - w - 4), by = clamp(y, 4, state.H - h - 4);
+      let score = idx * 6 + (Math.abs(bx - x) + Math.abs(by - y)) * 4;
+      for (const p of placed) {
+        const ox = Math.min(bx + w, p.x + p.w) - Math.max(bx, p.x);
+        const oy = Math.min(by + h, p.y + p.h) - Math.max(by, p.y);
+        if (ox > -3 && oy > -3) score += (ox + 3) * (oy + 3) * (p.pri >= 8 ? 4 : 1);
+      }
+      if (!best || score < best.score) best = { x: bx, y: by, score, k };
+    });
+    if (best.score > 220 && L.pri < 5) continue;   // drop low-value labels rather than overlap
+    placed.push({ x: best.x, y: best.y, w, h, pri: L.pri });
+    const { x, y } = best;
+    ctx.globalAlpha = L.alpha ?? 1;
+    if (best.k.startsWith("far") || Math.hypot(x + w / 2 - L.x, y + h / 2 - L.y) > 46) {
+      ctx.strokeStyle = rgba(L.color || "#ffffff", 0.6); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(L.x, L.y); ctx.lineTo(clamp(L.x, x, x + w), clamp(L.y, y, y + h)); ctx.stroke();
+    }
+    ctx.fillStyle = L.badge ? "rgba(4,8,18,.92)" : L.dim ? "rgba(4,8,18,.6)" : "rgba(4,8,18,.82)";
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, L.badge ? 13 : 5); ctx.fill();
+    if (L.badge) { ctx.strokeStyle = L.color; ctx.lineWidth = 2; ctx.stroke(); }
+    else if (L.color) { ctx.fillStyle = L.color; ctx.fillRect(x, y + 3, 3, h - 6); }
+    let tx = x + (L.badge ? 10 : 8);
+    const ty = y + h / 2 + (L.badge ? 5 : 4.2);
+    if (L.strong) { ctx.font = fStrong; ctx.fillStyle = L.dim ? "rgba(225,232,248,.7)" : "#fff"; ctx.fillText(L.strong, tx, ty); tx += ws + gapIn; }
+    if (L.text) { ctx.font = fText; ctx.fillStyle = L.badge ? "#dbe4f6" : L.dim ? "rgba(200,212,236,.6)" : "#c9d5ee"; ctx.fillText(L.text, tx, ty); }
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ---------------------------------------------------------------- frame
+function draw() {
+  const m = state.model, entry = cache[state.scene];
+  if (!m || !entry) return;
+  const t = state.t, c = camera();
+  ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+  const bg = ctx.createRadialGradient(state.W * 0.5, state.H * 0.35, 40, state.W * 0.5, state.H * 0.5, state.W * 0.8);
+  bg.addColorStop(0, "#0b1630"); bg.addColorStop(1, "#02040a");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, state.W, state.H);
+
+  renderPlane(c, entry.img);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(planeCanvas, 0, 0);
+  ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+  const labels = [], reserved = [];
+  // Keep canvas labels clear of the DOM title and clock overlays.
+  const cr = canvas.getBoundingClientRect();
+  for (const id of ["hud-h", "hud-s", "hud-k", "clock-t", "clock-p", "reset-view"]) {
+    const r = document.getElementById(id).getBoundingClientRect();
+    if (r.width) reserved.push({ x: r.left - cr.left - 6, y: r.top - cr.top - 4, w: r.width + 12, h: r.height + 8, pri: 10 });
+  }
+  // Callouts on the plane.
+  for (const co of m.callouts) {
+    const q = project(c, world(co.u, co.v, 0));
+    if (!q) continue;
+    const hot = m.focus.has(co.callout);
+    dot2(q, co.is_site ? 4.5 : 3, co.is_site ? "#ff4655" : hot ? "#e8ecf3" : "rgba(232,236,243,.45)");
+    if (co.callout === m.rep.anchor_callout) continue;
+    labels.push({ x: q.x, y: q.y, pri: hot ? 3 : 1, dim: !hot, site: co.is_site,
+      color: co.is_site ? "#ff4655" : null, text: short(co.callout), prefer: ["right", "left", "below", "above"] });
+  }
+
+  drawContact(c, m, t);
+  drawRuler(c, m, t, reserved);
+
+  // Elevated geometry far to near so nearer arcs paint over farther ones.
+  const items = [];
+  for (const br of m.branches) { const q = project(c, br.curve(0.5)); items.push({ z: q ? q.z : 0, f: () => drawBranch(c, br, t, labels) }); }
+  for (const bt of m.beats) { const q = project(c, bt.p0); items.push({ z: q ? q.z : 0, f: () => drawBeat(c, bt, t, labels) }); }
+  items.sort((a, b) => b.z - a.z).forEach(it => it.f());
+
+  // Anchor title label at the contact point.
+  const qa = project(c, m.A);
+  if (qa) {
+    reserved.push({ x: qa.x - 22, y: qa.y - 22, w: 44, h: 44, pri: 10 });
+    labels.push({ x: qa.x, y: qa.y, pri: 10, color: "#ffffff", strong: m.rep.anchor_callout,
+      text: t >= 0 ? "first contact" : "contact point", prefer: ["lower-left", "lower-right", "below", "left"] });
+  }
+  placeLabels(labels, reserved);
+}
+
+function updateClockUI() {
+  const t = state.t, m = state.model;
+  document.getElementById("clock-t").textContent = `T ${fmtT(t)}`;
+  const p = document.getElementById("clock-p");
+  let phase = "Before contact · utility";
+  if (t >= 0 && t < 0.8) phase = "First contact";
+  else if (m && t >= 0.8 && t < m.lastEnd) phase = "Next decision · median timings";
+  else if (t >= 0.8) phase = "Decision settled";
+  p.textContent = phase; p.classList.toggle("contact", t >= 0 && t < 0.8);
+  const pct = (t - T_MIN) / (T_MAX - T_MIN) * 100;
+  document.getElementById("head").style.left = pct + "%";
+  document.getElementById("fill").style.width = pct + "%";
+  const track = document.getElementById("track");
+  track.setAttribute("aria-valuenow", t.toFixed(1));
+  track.setAttribute("aria-valuetext", `${fmtT(t)} from first contact, ${phase}`);
+  if (!m) return;
+  document.querySelectorAll(".br").forEach(el => {
+    const br = m.branches[+el.dataset.i]; el.classList.toggle("on", branchProgress(br, t) > 0);
+  });
+  document.querySelectorAll("#cast-list tr[data-i]").forEach(el => {
+    const bt = m.beats[+el.dataset.i]; el.classList.toggle("on", bt.dt == null || t >= bt.dt);
+  });
+}
+
+function setT(t) { state.t = clamp(t, T_MIN, T_MAX); state.dirty = true; updateClockUI(); }
+
+function loop(now) {
+  if (state.playing) {
+    const dt = state.last ? (now - state.last) / 1000 : 0;
+    state.last = now;
+    setT(state.t + dt);
+    if (state.t >= T_MAX) setPlaying(false);
+  }
+  if (state.dirty || state.playing) { draw(); state.dirty = false; }
+  requestAnimationFrame(loop);
+}
+function setPlaying(on) {
+  if (on && state.t >= T_MAX - 0.01) setT(T_MIN);
+  state.playing = on; state.last = 0;
+  const b = document.getElementById("play");
+  b.textContent = on ? "Pause" : "Play"; b.setAttribute("aria-pressed", String(on));
+}
+
+// ---------------------------------------------------------------- side UI
+function renderSide(pack, m, cfg) {
+  const r = m.rep;
+  document.getElementById("hud-k").textContent = `${pack.map} · all baseline contacts`;
+  document.getElementById("hud-h").textContent = `${r.anchor_callout} · enemy Operator first contact`;
+  document.getElementById("hud-s").textContent =
+    `${r.contacts} contacts at this anchor across ${pack.series_scanned} series. Heights: arcs = rounds, casts = metres.`;
+  document.getElementById("stats").innerHTML = [
+    [r.contacts, "contacts"], [r.lethal, "lethal"], [r.known_rounds, "known next"], [r.unknown_rounds, "unknown"],
+  ].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("");
+  document.getElementById("def").textContent = `Event: ${pack.event_definition}.`;
+
+  const rows = m.branches.slice().sort((a, b) => b.b.count - a.b.count).map(br => {
+    const b = br.b, pct = Math.round(100 * b.count / b.of_known);
+    const where = b.same_zone ? `<em>stays in ${esc(b.next_callout)}</em>` : `<em>→ ${esc(short(b.next_callout))}</em>`;
+    let timing;
+    if (b.count < 3) timing = "timing suppressed (n<3)";
+    else if (b.median_death_s != null) timing = `median death ${b.median_death_s} s`;
+    else if (b.median_second_contact_s != null) timing = `median second contact ${b.median_second_contact_s} s`;
+    else if (b.median_first_move_s != null && b.median_end_s != null)
+      timing = `first move ${b.median_first_move_s} s · settles ${b.median_end_s} s`;
+    else timing = "timing not recorded";
+    const escs = (b.escape_casts || []).map(e => `${pretty(e.ability)} ×${e.count} at ${fmtT(e.median_dt_s)}`).join(", ");
+    return `<div class="br" data-i="${br.i}"><i style="background:${br.color}"></i>
+      <span class="o">${esc(br.label)} ${where}</span><span class="n">${b.count}</span>
+      <span class="m">${pct}% of ${b.of_known} known · ${timing}${escs ? ` · escape: ${esc(escs)}` : ""}</span></div>`;
+  }).join("");
+  const other = r.known_rounds - m.shownKnown;
+  document.getElementById("branch-list").innerHTML = rows +
+    `<div class="rest">${other > 0 ? `${other} known round${other === 1 ? "" : "s"} in smaller branches not drawn. ` : ""}` +
+    `${r.unknown_rounds} of ${r.contacts} rounds have an unknown next decision and are not drawn.</div>`;
+
+  document.getElementById("cast-list").innerHTML =
+    `<tr><td style="opacity:1;color:var(--dim)">time</td><td style="opacity:1;color:var(--dim)">cast</td>` +
+    `<td style="opacity:1;color:var(--dim)">at</td><td class="num" style="opacity:1;color:var(--dim)">height</td><td class="num" style="opacity:1;color:var(--dim)">n</td></tr>` +
+    m.beats.map((bt, i) => `<tr data-i="${i}" title="${esc(bt.side.name)}${bt.p1 ? ", direction consistent (R " + bt.x.R + ")" : ", direction not consistent: marker only"}">
+      <td class="num">${bt.dt == null ? "n/a" : fmtT(bt.dt)}</td>
+      <td><span class="sw" style="background:${bt.side.color}"></span>${esc(pretty(bt.x.ability))}</td>
+      <td>${esc(short(bt.x.callout))}</td><td class="num">${fmtH(bt.h)}</td><td class="num">${bt.x.n}</td></tr>`).join("");
+
+  document.getElementById("limits").innerHTML = (pack.honest_limits || []).map(l => `<li>${esc(l)}</li>`).join("");
+
+  // Timeline ticks: cast times above the rail, branch completions below.
+  const pos = t => `${(t - T_MIN) / (T_MAX - T_MIN) * 100}%`;
+  let ticks = "";
+  for (const bt of m.beats) if (bt.dt != null)
+    ticks += `<span class="tick up" style="left:${pos(bt.dt)};background:${bt.side.color}" title="${esc(pretty(bt.x.ability))} ${fmtT(bt.dt)}"></span>`;
+  for (const br of m.branches) if (br.timing.end != null)
+    ticks += `<span class="tick dn" style="left:${pos(clamp(br.timing.end, T_MIN, T_MAX))};background:${br.color}" title="${esc(br.label)} settles ${fmtT(br.timing.end)}"></span>`;
+  for (let s = T_MIN; s <= T_MAX; s += 2)
+    ticks += `<span class="lab" style="left:${pos(s)}">${s === 0 ? "0 contact" : (s > 0 ? "+" : "−") + Math.abs(s) + "s"}</span>`;
+  document.getElementById("ticks").innerHTML = ticks;
+  document.getElementById("zero").style.left = pos(0);
+}
+
+// ---------------------------------------------------------------- loading
+function loadImage(src) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im);
+    im.onerror = () => rej(new Error(`image ${src}`)); im.src = src; });
+}
+async function loadScene(id, { autoplay = true, t = T_MIN } = {}) {
+  const cfg = SCENES[id]; if (!cfg) return;
+  const token = ++state.loadToken;
+  document.querySelectorAll("[data-scene]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scene === id)));
+  try {
+    if (!cache[id]) {
+      const [pack, img] = await Promise.all([
+        fetch(cfg.pack).then(r => { if (!r.ok) throw new Error(`${cfg.pack}: HTTP ${r.status}`); return r.json(); }),
+        loadImage(cfg.image)]);
+      cache[id] = { pack, img };
+    }
+  } catch (e) {
+    document.getElementById("err").classList.add("show");
+    document.getElementById("err-detail").textContent = String(e.message || e);
+    return;
+  }
+  if (token !== state.loadToken) return;
+  const { pack } = cache[id];
+  state.scene = id; state.S = cfg.metresPerUV; state.planeKey = "";
+  state.model = buildModel(pack, cfg);
+  state.home = homeCamera(state.model, cfg);
+  resetView();
+  renderSide(pack, state.model, cfg);
+  setPlaying(false); setT(t);
+  if (autoplay) setPlaying(true);
+  const url = new URL(location.href); url.searchParams.set("scene", id);
+  history.replaceState(null, "", url);
+}
+function resetView() {
+  if (!state.home) return;
+  state.cam = { ...state.home, target: state.home.target.slice() };
+  state.dirty = true;
+}
+
+// ---------------------------------------------------------------- input
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  state.dpr = Math.min(2, window.devicePixelRatio || 1);
+  state.W = r.width; state.H = r.height;
+  canvas.width = Math.round(r.width * state.dpr); canvas.height = Math.round(r.height * state.dpr);
+  state.planeKey = ""; state.dirty = true;
+}
+new ResizeObserver(resize).observe(canvas);
+
+let drag = null;
+canvas.addEventListener("pointerdown", e => {
+  drag = { x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2 };
+  canvas.setPointerCapture(e.pointerId); canvas.classList.add("dragging");
+});
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  const cam = state.cam;
+  if (drag.pan) {
+    // Move the target on the ground so the map follows the cursor.
+    const k = cam.dist / (state.H || 1), kv = k / Math.max(0.3, Math.sin(cam.pitch));
+    const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+    cam.target[0] += -cy * dx * k - sy * dy * kv;
+    cam.target[1] += sy * dx * k - cy * dy * kv;
+  } else {
+    cam.yaw -= dx * 0.006;
+    cam.pitch = clamp(cam.pitch + dy * 0.005, 0.22, 1.45);
+  }
+  state.dirty = true;
+});
+const endDrag = () => { drag = null; canvas.classList.remove("dragging"); };
+canvas.addEventListener("pointerup", endDrag);
+canvas.addEventListener("pointercancel", endDrag);
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  state.cam.dist = clamp(state.cam.dist * Math.exp(e.deltaY * 0.0012), 0.22 * state.S, 2 * state.S);
+  state.dirty = true;
+}, { passive: false });
+canvas.addEventListener("dblclick", resetView);
+document.getElementById("reset-view").addEventListener("click", resetView);
+
+document.querySelectorAll("[data-scene]").forEach(b => b.addEventListener("click", () => loadScene(b.dataset.scene)));
+document.getElementById("play").addEventListener("click", () => setPlaying(!state.playing));
+document.getElementById("restart").addEventListener("click", () => { setT(T_MIN); setPlaying(true); });
+
+const track = document.getElementById("track");
+let scrub = false;
+const scrubTo = e => { const r = track.getBoundingClientRect();
+  setT(T_MIN + clamp((e.clientX - r.left) / r.width, 0, 1) * (T_MAX - T_MIN)); };
+track.addEventListener("pointerdown", e => { scrub = true; setPlaying(false); track.setPointerCapture(e.pointerId); scrubTo(e); });
+track.addEventListener("pointermove", e => { if (scrub) scrubTo(e); });
+track.addEventListener("pointerup", () => { scrub = false; });
+
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input,select,textarea")) return;
+  if (e.key === " ") { if (e.target.tagName === "BUTTON") return; e.preventDefault(); setPlaying(!state.playing); }
+  else if (e.key === "r" || e.key === "R") { setT(T_MIN); setPlaying(true); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); setPlaying(false); setT(Math.round((state.t + 0.2) * 10) / 10); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); setPlaying(false); setT(Math.round((state.t - 0.2) * 10) / 10); }
+  else if (e.key === "1") loadScene("haven");
+  else if (e.key === "2") loadScene("ascent");
+  else if (e.key === "0") resetView();
+});
+
+// ---------------------------------------------------------------- boot
+// URL: ?scene=haven|ascent&t=<seconds>&play=0 for a fixed frame.
+const params = new URLSearchParams(location.search);
+if (params.get("embed") === "1") document.body.classList.add("embed");
+const startScene = SCENES[params.get("scene")] ? params.get("scene") : "haven";
+const startT = params.has("t") ? clamp(parseFloat(params.get("t")) || 0, T_MIN, T_MAX) : T_MIN;
+resize();
+loadScene(startScene, { autoplay: params.get("play") !== "0", t: startT });
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
