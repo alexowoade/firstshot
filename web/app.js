@@ -320,7 +320,7 @@ function drawTilted(ctx, W, H, profile) {
 }
 
 const BRANCH_COLORS = { fall_back:"#2dd4bf", "re-peek":"#fbbf24", hold:"#e8ecf3",
-  rotate:"#818cf8", die:"#ff4655" };
+  rotate:"#818cf8", die:"#fb923c" };
 function drawContact(ctx, x, y) {
   ctx.save();
   const pulse = Math.abs(clockT) < 1.2 ? 1 - Math.abs(clockT) / 1.2 : 0;
@@ -328,9 +328,15 @@ function drawContact(ctx, x, y) {
     ctx.strokeStyle = `rgba(255,70,85,${0.75 * pulse})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(x, y, 16 + 30 * (1 - pulse), 0, Math.PI * 2); ctx.stroke();
   }
-  ctx.shadowColor = "#ff4655"; ctx.shadowBlur = 16;
-  ctx.fillStyle = "#ff4655"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.shadowColor = "#fff"; ctx.shadowBlur = 10;
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x - 15, y); ctx.lineTo(x - 5, y);
+  ctx.moveTo(x + 5, y); ctx.lineTo(x + 15, y);
+  ctx.moveTo(x, y - 15); ctx.lineTo(x, y - 5);
+  ctx.moveTo(x, y + 5); ctx.lineTo(x, y + 15);
+  ctx.stroke();
   ctx.restore();
 }
 function countBadge(ctx, x, y, count, color) {
@@ -448,8 +454,13 @@ function render() {
     : `<p class="call"><strong>${f.split ? "Split" : "Too few"}</strong> ` +
       `<span>No single habit in ${f.known_rounds} known rounds</span></p>`;
   const [cueLead, ...cueProof] = profile.punish_cue.split(/(?<=\.)\s+/);
+  const evidence = f.top
+    ? `${LABELS[f.top.label]} ${f.top.count} of ${f.known_rounds} known` +
+      (f.known_rounds < 30 ? " · Limited sample" : "")
+    : `No single habit in ${f.known_rounds} known`;
   document.getElementById("punish-cue").innerHTML =
-    `<strong class="cue-lead">${cueLead}</strong><span class="cue-proof">${cueProof.join(" ")}</span>`;
+    `<strong class="cue-lead">${cueLead}</strong>` +
+    `<span class="cue-evidence">${evidence} → ${cueProof.join(" ")}</span>`;
   document.getElementById("cue-for").textContent = title;
   const heights = {};
   for (const a of [...(profile.aim_arrows || []),
@@ -463,15 +474,22 @@ function render() {
         `height at the ${a.callout} anchor (n=${a.n})`;
     }
   }
+  const utilityCounts = {};
+  for (const [name, n] of profile.utility_top || [])
+    utilityCounts[name] = (utilityCounts[name] || 0) + n;
+  const prettyAbility = name => name.split("-")
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" / ");
   document.getElementById("utility").innerHTML =
-    ((profile.utility_top || []).map(([name, n]) =>
-      `<li>${name}: ${n}</li>`).join("") +
+    (Object.entries(utilityCounts).sort((a, b) => b[1] - a[1])
+      .map(([name, n]) => `<li>${prettyAbility(name)}: ${n}</li>`).join("") +
      Object.values(heights).slice(0, 6).map(h => `<li>${h}</li>`).join(""))
     || "<li>No casts recorded.</li>";
   document.querySelector(".tag").hidden = !(profile.aim_arrows || []).length;
-  document.getElementById("transitions").innerHTML = !(profile.top_transitions || []).length ? "" :
-    "<h3>Top start to next callout</h3><ul>" +
-    (profile.top_transitions || []).map(([label, n]) =>
+  const repeatedTransitions = (profile.top_transitions || [])
+    .filter(([, n]) => n > 1);
+  document.getElementById("transitions").innerHTML = !repeatedTransitions.length ? "" :
+    "<h3>Repeated start to next callout</h3><ul>" +
+    repeatedTransitions.map(([label, n]) =>
       `<li>${label}: ${n}</li>`).join("") + "</ul>";
   document.getElementById("brief-body").innerHTML =
     `<p><strong>${title}</strong>, ${pack.map}. ${profile.lethal} lethal of ` +
@@ -619,8 +637,7 @@ async function init() {
   });
   document.getElementById("toggle-tilt").addEventListener("click", (e) => {
     tilted = !tilted;
-    e.target.textContent = tilted ? "Flat calibrated canvas"
-      : "Tilted tactical plane";
+    e.target.textContent = tilted ? "Tilted | 2D" : "2D | Tilted";
     render();
   });
   const clock = document.getElementById("clock");
@@ -659,6 +676,32 @@ async function init() {
     else if (e.key === "ArrowLeft") setClock(Math.round((clockT - 0.2) * 10) / 10);
     else if (e.key === "ArrowRight") setClock(Math.round((clockT + 0.2) * 10) / 10);
   });
+  document.querySelectorAll("[data-live-test]").forEach(btn =>
+    btn.addEventListener("click", async () => {
+      const tests = {
+        "haven-baseline": ["haven", "baseline", "C Site"],
+        "ascent-baseline": ["ascent", "baseline", "B Main"],
+        "ascent-jett": ["ascent", "agent-jett", "B Main"],
+      };
+      const [mapKey, sliceValue, anchorName] = tests[btn.dataset.liveTest];
+      clearInterval(playTimer); playTimer = null;
+      document.getElementById("play").textContent = "Play";
+      if (currentMap !== mapKey) {
+        document.getElementById("map").value = mapKey;
+        await loadPack(mapKey);
+      }
+      document.getElementById("slice").value = sliceValue;
+      const [, profile] = currentProfile();
+      const found = (profile.anchor_replays || []).findIndex(
+        r => r.anchor_callout === anchorName);
+      anchorIdx = found >= 0 ? found : 0;
+      document.getElementById("live-test-status").textContent =
+        `Live test running: ${pack.map} ${anchorName}. Cue, branches and brief update instantly.`;
+      setClock(-4);
+      document.getElementById("play").click();
+      document.querySelector(".map-panel").scrollIntoView(
+        {behavior: "smooth", block: "start"});
+    }));
   minimap.addEventListener("load", () => { if (pack) render(); });
   await loadPack(document.getElementById("map").value);
 }
