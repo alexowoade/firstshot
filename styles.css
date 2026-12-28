@@ -105,7 +105,7 @@ details.note{font-size:.9rem;margin:8px 0}details.note summary{cursor:pointer;co
 :root{--bg:#070d1c;--panel:#0d1730;--line:#22325a;--ink:#f2f5fb;--muted:#9fb0d0}
 body{max-width:none;margin:0;padding:0 32px 32px;background:var(--bg);display:grid;column-gap:28px;
   grid-template-columns:auto minmax(0,1fr) auto;
-  grid-template-areas:"brand sub controls" "cue cue cue" "main main main" "honest honest strip" "footer footer footer"}
+  grid-template-areas:"brand sub controls" "cue cue cue" "live live live" "main main main" "honest honest strip" "footer footer footer"}
 header{display:contents}
 header h1{grid-area:brand;align-self:center;font-size:24px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:none;color:#fff;border-left:6px solid var(--accent);padding-left:12px;white-space:nowrap}
 .sub{grid-area:sub;align-self:center;margin:0;font-size:14px;line-height:1.35;max-width:430px;color:#c9d5ee}
@@ -139,11 +139,11 @@ main{grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);gap:16px;align-ite
 .replay-bar{background:#070d1c;border-color:var(--line);border-radius:4px;margin:10px 0 6px;padding:8px 10px}
 }
 @media screen and (max-width:1380px){
-body{grid-template-areas:"brand . controls" "sub sub sub" "cue cue cue" "main main main" "honest honest strip" "footer footer footer"}
+body{grid-template-areas:"brand . controls" "sub sub sub" "cue cue cue" "live live live" "main main main" "honest honest strip" "footer footer footer"}
 .sub{max-width:none;margin:0 0 10px}
 }
 @media screen and (max-width:1180px){
-body{padding:0 16px 24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "sub" "controls" "cue" "main" "honest" "strip" "footer"}
+body{padding:0 16px 24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "sub" "controls" "cue" "live" "main" "honest" "strip" "footer"}
 header h1{margin-top:16px}.sub{max-width:none;margin-top:8px}.evidence-strip{margin:0}
 main,.cue-hero{grid-template-columns:minmax(0,1fr)}.cue-tab{clip-path:none;padding:12px 16px}.cue{padding:14px 16px}.cue-lead{font-size:22px}
 .map-panel{grid-template-columns:minmax(0,1fr)}.map-panel>.legend{grid-column:1;grid-row:auto;flex-direction:row}
@@ -151,3 +151,31 @@ main,.cue-hero{grid-template-columns:minmax(0,1fr)}.cue-tab{clip-path:none;paddi
 }
 @media print{.cue-hero{display:none}}
 @media print{.brief p,.brief ul{margin:8px 0}.brief h2{margin:0 0 10px}.brief-grid{grid-template-columns:1.6fr .9fr}}
+
+@media screen{.live-test{grid-area:live;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#0d1730;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:16px}.live-test strong{color:#7fe9da;text-transform:uppercase;letter-spacing:.06em}.live-test button{background:transparent;border:1px solid #4a5f92}.live-test button:hover{border-color:#2dd4bf}.live-test span{color:var(--muted);font-size:14px}}
+@media print{.live-test{display:none}}
+
+/* Design audit fixes: one colour, one meaning; evidence before action */
+@media screen{
+button,select,input{font:inherit}
+body{font-variant-numeric:tabular-nums}
+.cue-hero{min-height:92px;margin-bottom:10px}
+.cue-tab{color:#080d18;padding:12px 40px 12px 18px}
+.cue-tab b{font-size:19px}
+.cue-lead{font-size:27px}
+.cue-evidence{display:block;margin-top:8px;font-size:16px;color:#c7d2e0;font-weight:500}
+.live-test{padding:8px 12px;margin-bottom:10px}
+.live-test strong{color:#fff}
+.live-test button:hover{border-color:#fff}
+.chip.active{background:#f3f6fc;color:#080d18;border-color:#fff}
+#clock{accent-color:#f3f6fc}
+.dot-contact{background:#fff;border:2px solid #080d18}
+.dot-die{background:#fb923c}
+.bar-fill.die{background:#fb923c}
+#print-brief{background:transparent;border:1px solid #4a5f92;color:#fff}
+#toggle-tilt{margin-left:auto;background:transparent;border:1px solid #4a5f92;color:#fff;padding:6px 10px}
+.map-panel{grid-template-columns:max(500px,calc(100vh - 330px)) minmax(0,1fr)}
+#branch-summary{background:#0a1226;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-top:10px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+}
+@media screen{select{font-size:17px;padding:8px 10px}}
